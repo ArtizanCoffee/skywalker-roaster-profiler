@@ -738,12 +738,12 @@ class EventPushButton(QPushButton):
 
 
 class MajorEventPushButton(EventPushButton): # pylint: disable=too-few-public-methods
-    def __init__(self, text:str, parent:'QWidget|None' = None, background_color:str = '#147bb3') -> None:
+    def __init__(self, text:str, parent:'QWidget|None' = None, background_color:str = '#0F3E36') -> None:
         super().__init__(text, parent, background_color)
 
 
 class AnimatedMajorEventPushButton(MajorEventPushButton):
-    def __init__(self, text:str, parent:'QWidget|None' = None, background_color:str = '#147bb3') -> None:
+    def __init__(self, text:str, parent:'QWidget|None' = None, background_color:str = '#0F3E36') -> None:
         super().__init__(text, parent, background_color)
 
         # we make the dark animation color slightly darker than the background:
@@ -757,8 +757,8 @@ class AnimatedMajorEventPushButton(MajorEventPushButton):
             anim_light_color.value(),
             anim_light_color.alpha())
 
-        selected_anim_dark_color = QColor('#d4336a').lighter(80)
-        selected_anim_light_color = QColor('#d4336a').lighter(120)
+        selected_anim_dark_color = QColor('#B0762B').lighter(80)
+        selected_anim_light_color = QColor('#B0762B').lighter(120)
         # we reduce the staturation slightly:
         selected_anim_light_color = QColor.fromHsv(
             selected_anim_light_color.hslHue(),
@@ -823,7 +823,7 @@ class AnimatedMajorEventPushButton(MajorEventPushButton):
     zcolor = pyqtProperty(QColor, getBackColor, setBackColor)
 
 class MinorEventPushButton(EventPushButton): # pylint: disable=too-few-public-methods
-    def __init__(self, text:str, parent:'QWidget|None' = None, background_color:str = '#4c97c3') -> None:
+    def __init__(self, text:str, parent:'QWidget|None' = None, background_color:str = '#3F6B60') -> None:
         super().__init__(text, parent, background_color)
 
 class AuxEventPushButton(EventPushButton): # pylint: disable=too-few-public-methods

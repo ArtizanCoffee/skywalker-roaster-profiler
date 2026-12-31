@@ -91,7 +91,7 @@ def artisan_dialog_button_style(is_dark_mode:bool, accent_name:str, accent_hover
 def artisan_push_button_style(dark:bool=False) -> str:
     return f"""
         QPushButton {{
-            background-color: #4c97c3;
+            background-color: #3F6B60;
             color: #FFFFFF;
             border: 0px solid;
             border-radius: 14px;
@@ -104,10 +104,10 @@ def artisan_push_button_style(dark:bool=False) -> str:
             border-radius: 13px;
         }}
         QPushButton:hover {{
-            background-color: #43a7cf;
+            background-color: #4F7F73;
         }}
         QPushButton:pressed {{
-            background-color: #1985ba;
+            background-color: #1D5A4F;
         }}
         QPushButton:disabled {{
             background-color: {'#555F5F5F' if dark else '#DFDFDF'};
@@ -119,23 +119,23 @@ def artisan_push_button_style(dark:bool=False) -> str:
 def artisan_minor_push_button_style(dark:bool=False, large:bool=False) -> str:
     return f"""
         QPushButton {{
-            background-color: {'#52525250' if dark else '#B7B7B7'};
+            background-color: {'#52525250' if dark else '#9C8E73'};
             color: {'#DEDEDE' if dark else '#FFFFFF'};
-            border: {'1px solid #4A4A4A' if dark else '1px solid #B7B7B7'};
+            border: {'1px solid #4A4A4A' if dark else '1px solid #9C8E73'};
             border-radius: {'14px' if large else '12px'};
             height: {'18px' if large else '14px'};
             padding: {'3px' if dark else '4px'} 10px;
         }}
         QPushButton:hover {{
-            background-color: {'#AA5B5B5B' if dark else '#C7C7C7'};
+            background-color: {'#AA5B5B5B' if dark else '#B0A389'};
         }}
         QPushButton:pressed {{
-            background-color: {'#AA6B6B6B' if dark else '#979797'};
+            background-color: {'#AA6B6B6B' if dark else '#7D715B'};
         }}
         QPushButton:disabled {{
-            background-color: {'#55303030' if dark else '#E8E8E8'};
+            background-color: {'#55303030' if dark else '#E9E1D3'};
             color: {'#8F8F8F' if dark else '#8E8E93'};
-            border: {'1px solid #55303030' if dark else '1px solid #E8E8E8'};
+            border: {'1px solid #55303030' if dark else '1px solid #E9E1D3'};
         }}
     """
 
@@ -143,7 +143,7 @@ def artisan_minor_push_button_style(dark:bool=False, large:bool=False) -> str:
 def link_push_button_style(dark:bool=False) -> str:
     return f"""
         QPushButton {{
-            background-color: {'#52525250' if dark else '#B7B7B7'};
+            background-color: {'#52525250' if dark else '#9C8E73'};
             color: {'#DEDEDE' if dark else '#FFFFFF'};
             border: 0px solid;
             border-radius: 10px;
@@ -154,13 +154,13 @@ def link_push_button_style(dark:bool=False) -> str:
             padding-left: 10px;
         }}
         QPushButton:hover {{
-            background-color: {'#AA5B5B5B' if dark else '#C7C7C7'};
+            background-color: {'#AA5B5B5B' if dark else '#B0A389'};
         }}
         QPushButton:pressed {{
-            background-color: {'#AA6B6B6B' if dark else '#979797'};
+            background-color: {'#AA6B6B6B' if dark else '#7D715B'};
         }}
         QPushButton:disabled {{
-            background-color: {'#AA383838' if dark else '#E8E8E8'};
+            background-color: {'#AA383838' if dark else '#E9E1D3'};
             color: {'#8F8F8F' if dark else '#8E8E93'};
         }}
     """
@@ -209,27 +209,27 @@ def artisan_event_button_style(min_width:int, min_height:int, padding:int, defau
 
     EventPushButton[Selected=true] {{
         font-size: {selected_font_size}px;
-        background-color: {createGradient('#d4336a')};
+        background-color: {createGradient('#B0762B')};
     }}
     EventPushButton[Selected=true]:flat {{
         color: darkgrey;
-        background-color: #f9e2ea;
+        background-color: #F1E4D7;
     }}
     EventPushButton[Selected=true]:flat:!pressed:hover {{
         color: #F5F5F5;
-        background-color: #e687a8;
+        background-color: #C4914D;
     }}
     EventPushButton[Selected=true]:flat:pressed {{
         color: #EEEEEE;
-        background-color: #d4336a;
+        background-color: #B0762B;
     }}
     EventPushButton[Selected=true]:!flat:pressed {{
         color: white;
-        background-color: {createGradient('#A61145')};
+        background-color: {createGradient('#7D4F12')};
     }}
     EventPushButton[Selected=true]:!pressed:hover {{
         color: white;
-        background-color: {createGradient('#cc0f50')};
+        background-color: {createGradient('#976018')};
     }}
 
     MajorEventPushButton[Selected=false]:flat {{
@@ -246,10 +246,10 @@ def artisan_event_button_style(min_width:int, min_height:int, padding:int, defau
     }}
     MajorEventPushButton[Selected=false]:!flat:pressed {{
         color: #EEEEEE;
-        background-color: {createGradient('#116999')};
+        background-color: {createGradient('#0A2C26')};
     }}
     MajorEventPushButton[Selected=false]:!pressed:hover {{
-        background-color: {createGradient('#1985ba')};
+        background-color: {createGradient('#1D5A4F')};
     }}
 
     MinorEventPushButton[Selected=false]:flat {{
@@ -266,10 +266,10 @@ def artisan_event_button_style(min_width:int, min_height:int, padding:int, defau
     }}
     MinorEventPushButton[Selected=false]:!flat:pressed {{
         color: #EEEEEE;
-        background-color: {createGradient('#147bb3')};
+        background-color: {createGradient('#0F3E36')};
     }}
     MinorEventPushButton[Selected=false]:!pressed:hover {{
-        background-color: {createGradient('#43a7cf')};
+        background-color: {createGradient('#4F7F73')};
     }}
 
     AuxEventPushButton[Selected=false]:pressed {{
@@ -295,50 +295,50 @@ def push_button_style(simulator:bool, button:str, min_height:int, min_width:int,
     background_color_hovered = '#F5F5F5'
 
     if button == 'RESET':
-        background_color = '#4c97c3'
+        background_color = '#3F6B60'
         background_color_disabled = 'lightgrey'
-        background_color_pressed = '#1985ba'
-        background_color_hovered = '#43a7cf'
+        background_color_pressed = '#1D5A4F'
+        background_color_hovered = '#4F7F73'
     elif button == 'OFF':
         if simulator:
-            color = '#147bb3'
-            color_pressed = '#116D98'
-            color_hovered = '#1985ba'
+            color = '#0F3E36'
+            color_pressed = '#0A2C26'
+            color_hovered = '#1D5A4F'
         else:
-            background_color = '#3979ae'
+            background_color = '#0F3E36'
             background_color_disabled = '#E0E0E0'
-            background_color_pressed = '#116D98'
-            background_color_hovered = '#1985ba'
+            background_color_pressed = '#0A2C26'
+            background_color_hovered = '#1D5A4F'
     elif button == 'ON':
         if simulator:
-            color = '#cc0f50'
-            color_pressed = '#c70d49'
-            color_hovered = '#d4336a'
+            color = '#976018'
+            color_pressed = '#7D4F12'
+            color_hovered = '#B0762B'
         else:
-            background_color = '#cc0f50'
+            background_color = '#976018'
             background_color_disabled = '#E0E0E0'
-            background_color_pressed = '#c70d49'
-            background_color_hovered = '#d4336a'
+            background_color_pressed = '#7D4F12'
+            background_color_hovered = '#B0762B'
     elif button == 'STOP':
         if simulator:
-            color = '#147bb3'
-            color_pressed = '#116999'
-            color_hovered = '#1985ba'
+            color = '#0F3E36'
+            color_pressed = '#0A2C26'
+            color_hovered = '#1D5A4F'
         else:
-            background_color = '#3979ae'
+            background_color = '#0F3E36'
             background_color_disabled = '#E0E0E0'
-            background_color_pressed = '#116999'
-            background_color_hovered = '#1985ba'
+            background_color_pressed = '#0A2C26'
+            background_color_hovered = '#1D5A4F'
     elif button == 'PID':
-        background_color = '#4c97c3'
+        background_color = '#3F6B60'
         background_color_disabled = 'lightgrey'
-        background_color_pressed = '#1985ba'
-        background_color_hovered = '#43a7cf'
+        background_color_pressed = '#1D5A4F'
+        background_color_hovered = '#4F7F73'
     elif button == 'PIDactive':
-        background_color = '#cc0f50'
+        background_color = '#976018'
         background_color_disabled = 'lightgrey'
-        background_color_pressed = '#c70d49'
-        background_color_hovered = '#d4336a'
+        background_color_pressed = '#7D4F12'
+        background_color_hovered = '#B0762B'
     return f"""
         QPushButton {{
             min-height: {min_height}px;
@@ -381,15 +381,15 @@ def artisan_sv_plus_push_button_style(min_width:int, font_size:int, border_radiu
         font-size: {font_size}px;
         font-weight: bold;
         color:white;
-        background-color: {createGradient('#db5785')};
+        background-color: {createGradient('#B0762B')};
     }}
     QPushButton:pressed {{
         color: #EEEEEE;
-        background-color: {createGradient('#d4336a')};
+        background-color: {createGradient('#B0762B')};
     }}
     QPushButton:hover:!pressed {{
         color: white;
-        background-color: {createGradient('#e480a2')};
+        background-color: {createGradient('#C4914D')};
     }}
 """
 
@@ -405,15 +405,15 @@ def artisan_sv_minus_push_button_style(min_width:int, font_size:int, border_radi
         font-size: {font_size}px;
         font-weight: bold;
         color: white;
-        background-color: {createGradient('#64b7d8')};
+        background-color: {createGradient('#5C8A7E')};
     }}
     QPushButton:pressed {{
         color:#EEEEEE;
-        background-color: {createGradient('#43a7cf')};
+        background-color: {createGradient('#4F7F73')};
     }}
     QPushButton:hover:!pressed {{
         color:white;
-        background-color: {createGradient('#85cae1')};
+        background-color: {createGradient('#7FA79C')};
     }}
 """
 
@@ -1074,14 +1074,14 @@ def dashboard_style(dark:bool, group_border_class:bool, canvas_color:str) -> str
         border-width: 2px;
         border-radius: 18px;
         border-color: {('rgb(35, 35, 35)' if group_border_class else 'rgba(65, 65, 65, 50%)') if dark else
-            ('rgb(240, 240, 240)' if group_border_class else 'rgb(210, 210, 210)')};
-        background-color: {('rgba(41, 41, 41, 90%)' if dark else 'rgba(240, 240, 240, 90%)') if group_border_class
-            else ('rgba(41, 41, 41, 50%)' if dark else 'rgba(240, 240, 240, 80%)')};
+            ('rgb(240, 240, 240)' if group_border_class else 'rgb(200, 190, 167)')};
+        background-color: {('rgba(41, 41, 41, 90%)' if dark else 'rgba(251, 247, 242, 90%)') if group_border_class
+            else ('rgba(41, 41, 41, 50%)' if dark else 'rgba(251, 247, 242, 80%)')};
     }}
     QGroupBox:title {{
         top: 7px;
         left: 7px;
-        color: rgb(40, 153, 199);
+        color: {'#C4914D' if dark else '#976018'};
     }}
 
     QStackedWidget {{

@@ -47,6 +47,7 @@ from uic import DashboardWidget # pyright: ignore[attr-defined] # pylint: disabl
 
 
 from artisanlib import __release_sponsor_url__
+from artisanlib.artizan_brand import SHOW_SPONSOR_AND_DONATION
 from artisanlib.widgets import adjust_combobox_dropdown_width
 from artisanlib.styles import combobox_style, dashboard_style
 from artisanlib.util import (getStyleIconPath, float2floatWeightVolume, convertVolume, convertWeight, volume_units,
@@ -141,7 +142,7 @@ class Dashboard(QWidget):
             self.ui.login_pushButton.setStyleSheet(artisan_push_button_style())
             self.ui.donate_pushButton.setStyleSheet(artisan_push_button_style())
 
-            header_styles:Final[str] = 'QLabel{color:rgb(40, 153, 199);background-color:transparent;}'
+            header_styles:Final[str] = 'QLabel{color:rgb(151, 96, 24);background-color:transparent;}'
             self.ui.roast_label.setStyleSheet(header_styles)
             self.ui.profile_label.setStyleSheet(header_styles)
             self.ui.links_label.setStyleSheet(header_styles)
@@ -538,7 +539,11 @@ class Dashboard(QWidget):
         self.aw.ntb.update_tools()
 
     def update_release_sponsor(self, darkmode:bool) -> None:
-        if __release_sponsor_url__ == '': # pyright:ignore[reportUnnecessaryComparison]
+        self.ui.groupBox_donation.setVisible(SHOW_SPONSOR_AND_DONATION)
+        if not SHOW_SPONSOR_AND_DONATION:
+            # keeps the height those boxes gave to the dashboard, otherwise the beans field collapses
+            self.ui.groupBox_links.setMinimumHeight(460)
+        if not SHOW_SPONSOR_AND_DONATION or __release_sponsor_url__ == '': # pyright:ignore[reportUnnecessaryComparison]
             self.ui.groupBox_sponsor.setVisible(False)
         else:
             try:
@@ -857,13 +862,13 @@ class Dashboard(QWidget):
             self.ui.weightinedit.setStyleSheet(
                 line_edit_style(
                     darkmode,
-                    color = '#0A5C90',
+                    color = '#0F3E36',
                     background_color = (LINE_EDIT_BACKGROUND_COLOR_DARK if darkmode else LINE_EDIT_BACKGROUND_COLOR_LIGHT))) # dark blue
         else: # ok
             self.ui.weightinedit.setStyleSheet(
                 line_edit_style(
                     darkmode,
-                    color = '#CC0F50',
+                    color = '#976018',
                     background_color = (LINE_EDIT_BACKGROUND_COLOR_DARK if darkmode else LINE_EDIT_BACKGROUND_COLOR_LIGHT))) # light red
 
     @pyqtSlot(int)
@@ -1031,7 +1036,7 @@ class Dashboard(QWidget):
             else:
                 self.ui.beans_textEdit.update_style(
                     darkmode,
-                    background_color = '#e4f3f8',
+                    background_color = '#F1E4D7',
                     selection_background_color = '#E2E2E2',
                     border_color = LINE_EDIT_BORDER_COLOR_LIGHT,
                     color = LINE_EDIT_COLOR_LIGHT)

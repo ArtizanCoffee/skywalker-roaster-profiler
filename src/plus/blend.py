@@ -175,7 +175,7 @@ class CustomBlendDialog(ArtisanDialog):
         palette = self.palette()
         accent_color = palette.color(QPalette.ColorRole.Accent)
         if not accent_color.isValid() or platform.system() != 'darwin':
-            accent_color = QColor('#3979ae')  # Fallback artisan button blue if OS provides none (and on Windows/Linux)
+            accent_color = QColor('#0F3E36')  # Fallback brand green if OS provides none (and on Windows/Linux)
         # Generate math-driven lighting variants for the accent button
         accent_name = accent_color.name()
         accent_hover = accent_color.lighter(115).name() if self.aw.app.darkmode else accent_color.darker(115).name()

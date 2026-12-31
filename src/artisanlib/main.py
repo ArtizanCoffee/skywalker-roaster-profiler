@@ -572,6 +572,13 @@ app.setApplicationName(application_name)                                #needed 
 app.setOrganizationName(application_organization_name)                  #needed by QSettings() to store windows geometry in operating system
 app.setOrganizationDomain(application_organization_domain)              #needed by QSettings() to store windows geometry in operating system
 
+# Artizan Roast branding
+from artisanlib.artizan_brand import BRAND_NAME, BrandSplashScreen, apply_brand_palette, apply_brand_theme_once
+apply_brand_palette(app, app.darkmode)
+if app.style_hints is not None:
+    app.style_hints.colorSchemeChanged.connect(lambda scheme: apply_brand_palette(app, scheme == Qt.ColorScheme.Dark))
+splash = BrandSplashScreen(app)
+splash.start()
 
 #app.setStyleSheet("") # setting any styleSheet on QApplication disables native dialogs on macOS
 
@@ -659,7 +666,7 @@ if platform.system().startswith('Windows'):
     app.setWindowIcon(QIcon(os.path.join(getAppPath(),'artisan.png')))
     # set artisan accent color
     app_style_palette = app.palette()
-    app_style_palette.setColor(QPalette.ColorRole.Accent,  QColor('#3979ae'))
+    app_style_palette.setColor(QPalette.ColorRole.Accent,  QColor('#0F3E36'))
     app.setPalette(app_style_palette)
     del app_style_palette
 
@@ -1854,8 +1861,8 @@ class ApplicationWindow(QMainWindow):
         #lcd1 = time, lcd2 = met, lcd3 = bt, lcd4 = roc et, lcd5 = roc bt, lcd6 = sv (extra devices lcd same as sv settings)
         self.lcdpaletteB:dict[str,str] = {
             'timer':'#F8F8F8',
-            'et':'#cc0f50',
-            'bt':'#0A5C90',
+            'et':'#976018',
+            'bt':'#0F3E36',
             'deltaet':'#EBEBEB',
             'deltabt':'#EBEBEB',
             'sv':'#F8F8F8',
@@ -1868,12 +1875,12 @@ class ApplicationWindow(QMainWindow):
             'timer':'#262626',
             'et':'#ffffff',
             'bt':'#ffffff',
-            'deltaet':'#cc0f50',
-            'deltabt':'#0A5C90',
+            'deltaet':'#976018',
+            'deltabt':'#0F3E36',
             'sv':'#4C4C4C',
-            'rstimer':'#187AB3', # regular cooling timer lcd
-            'slowcoolingtimer':'#CC0D50',
-            'scale':'#187AB3',
+            'rstimer':'#0F3E36', # regular cooling timer lcd
+            'slowcoolingtimer':'#976018',
+            'scale':'#0F3E36',
             'phases':'#000000',
             }
 
@@ -2385,7 +2392,7 @@ class ApplicationWindow(QMainWindow):
         if platform.system() == 'Darwin':
             self.quitAction = QAction('Quit', self) # automatically translated by Qt Translators
         else:
-            self.quitAction = QAction(QApplication.translate('MAC_APPLICATION_MENU', 'Quit {0}').format(application_name), self)
+            self.quitAction = QAction(QApplication.translate('MAC_APPLICATION_MENU', 'Quit {0}').format(BRAND_NAME), self)
         self.quitAction.setMenuRole(QAction.MenuRole.QuitRole)
         self.quitAction.setShortcut(QKeySequence.StandardKey.Quit)
         self.quitAction.triggered.connect(self.fileQuit)
@@ -2708,7 +2715,7 @@ class ApplicationWindow(QMainWindow):
         if self.app.artisanviewerMode:
             self.helpAboutAction = QAction(QApplication.translate('MAC_APPLICATION_MENU', 'About {0}').format(application_viewer_name), self)
         else:
-            self.helpAboutAction = QAction(QApplication.translate('MAC_APPLICATION_MENU', 'About {0}').format(application_name), self)
+            self.helpAboutAction = QAction(QApplication.translate('MAC_APPLICATION_MENU', 'About {0}').format(BRAND_NAME), self)
         self.helpAboutAction.setMenuRole(QAction.MenuRole.AboutRole)
         self.helpAboutAction.triggered.connect(self.helpAbout)
         if QIcon.hasThemeIcon('help-about'):
@@ -4745,7 +4752,7 @@ class ApplicationWindow(QMainWindow):
 
     def updateWindowTitle(self) -> None:
         try:
-            appTitle = f'{(application_viewer_name.lower() if self.app.artisanviewerMode else application_name.lower())} {__version__}'
+            appTitle = f'{BRAND_NAME}{(' Viewer' if self.app.artisanviewerMode else '')} {__version__}'
             dirtySign = '* ' if self.qmc.safesaveflag else ''
             if self.simulator is not None and self.simulatorpath:
                 # simulator running
@@ -7817,10 +7824,10 @@ class ApplicationWindow(QMainWindow):
                     d = self.qmc.AUCvalue-target
                     if d < 0:
                         # too low => blue
-                        auc_color = '#3979AE'
+                        auc_color = '#0F3E36'
                     else:
                         # too high => red
-                        auc_color = '#d4336a'
+                        auc_color = '#B0762B'
                         self.AUClabel.setText('<small><b>' + QApplication.translate('Label', 'AUC') + '&laquo;</b></small>')
                     v = abs(round(d))
                     if v > 9999:
@@ -19744,7 +19751,7 @@ class ApplicationWindow(QMainWindow):
                     if not sys.platform.startswith('darwin'):
                         # set artisan accent color (but on macOS where it does not has any effect)
                         style_palette = self.app.palette()
-                        style_palette.setColor(QPalette.ColorRole.Accent,  QColor('#3979ae'))
+                        style_palette.setColor(QPalette.ColorRole.Accent,  QColor('#0F3E36'))
                         self.app.setPalette(style_palette)
                 except Exception: # pylint: disable=broad-except
                     pass # appearance not in list of available once on this platform
@@ -28219,7 +28226,9 @@ def main() -> None:
     locale_str = initialize_locale(app)
     _log.info('locale: %s',locale_str)
 
+    splash.progress(0.3)
     appWindow = ApplicationWindow(locale=locale_str, artisanviewerFirstStart=artisanviewerFirstStart)
+    splash.progress(0.7)
 
     app.setActivationWindow(appWindow,activateOnMessage=False) # set the activation window for the QtSingleApplication
 
@@ -28247,6 +28256,7 @@ def main() -> None:
     # now load the app settings
     appWindow.settingsLoad(redraw=False) # redraw is triggered later in the startup process again
     appWindow.restoreExtraDeviceSettingsBackup() # load settings backup if it exists (like on RESET)
+    apply_brand_theme_once(appWindow)
     _log.info('loaded %s settings in %.2fs', len(QSettings().allKeys()), libtime.process_time() - start_time)
 #    _log.debug("PRINT mpl.get_cachedir(): %s",mpl.get_cachedir())
 
@@ -28256,7 +28266,7 @@ def main() -> None:
     if debugLogLevelActive():
         appWindow.sendmessage(QApplication.translate('Message', 'debug logging ON'))
 
-    appWindow.show()
+    splash.close_for(appWindow) # shows the main window
 
     try:
         if sys.argv and len(sys.argv) > 1:

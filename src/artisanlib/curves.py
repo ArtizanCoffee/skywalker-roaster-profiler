@@ -2112,7 +2112,7 @@ class CurvesDlg(ArtisanDialog):
             if not sys.platform.startswith('darwin'):
                 # set artisan accent color (but on macOS where it does not has any effect)
                 palette = self.app.palette()
-                palette.setColor(QPalette.ColorRole.Accent,  QColor('#3979ae'))
+                palette.setColor(QPalette.ColorRole.Accent,  QColor('#0F3E36'))
                 self.app.setPalette(palette)
         except Exception as e: # pylint: disable=broad-except
             _, _, exc_tb = sys.exc_info()

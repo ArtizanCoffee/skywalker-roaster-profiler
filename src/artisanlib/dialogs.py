@@ -25,7 +25,6 @@
 # AUTHOR
 # Marko Luther, 2023
 
-import os
 import textwrap
 import platform
 import logging
@@ -45,9 +44,10 @@ from PyQt6.QtWidgets import (QApplication, QWidget, QDialog, QMessageBox, QDialo
 from PyQt6.QtGui import QKeySequence, QAction, QIntValidator, QTextCharFormat, QTextCursor, QColor, QIcon, QPalette
 
 from artisanlib import __version__, __build__, __revision__
+from artisanlib.artizan_brand import ABOUT_NOTICE, BRAND_NAME, CREAM, brand_logo_svg
 from artisanlib.widgets import MyQComboBox, ClickableQLineEdit, ArtisanTextEdit, ArtisanMinorPushButton, MyQSpinBox, MyQDoubleSpinBox
 from artisanlib.util import (comma2dot, float2float, float2floatWeightVolume, convertWeight, weight_units, getStyleIconPath,
-        getResourcePath, application_viewer_name, appFrozen)
+        application_viewer_name, appFrozen)
 from artisanlib.styles import horizontal_header_style, vertical_header_style, line_edit_style, spin_box_style, table_style, artisan_dialog_button_style
 
 
@@ -87,7 +87,7 @@ class ArtisanDialog(QDialog):
         palette = self.palette()
         accent_color = palette.color(QPalette.ColorRole.Accent)
         if not accent_color.isValid() or platform.system() != 'darwin':
-            accent_color = QColor('#3979ae')  # Fallback artisan button blue if OS provides none (and on Windows/Linux)
+            accent_color = QColor('#0F3E36')  # Fallback brand green if OS provides none (and on Windows/Linux)
         # Generate math-driven lighting variants for the accent button
         accent_name = accent_color.name()
         accent_hover = accent_color.lighter(115).name() if self.aw.app.darkmode else accent_color.darker(115).name()
@@ -198,7 +198,7 @@ class ArtisanMessageBox(QMessageBox):
         palette = self.palette()
         accent_color = palette.color(QPalette.ColorRole.Accent)
         if not accent_color.isValid() or platform.system() != 'darwin':
-            accent_color = QColor('#3979ae')  # Fallback artisan button blue if OS provides none (and on Windows/Linux)
+            accent_color = QColor('#0F3E36')  # Fallback brand green if OS provides none (and on Windows/Linux)
         # Generate math-driven lighting variants for the accent button
         accent_name = accent_color.name()
         accent_hover = accent_color.lighter(115).name() if aw.app.darkmode else accent_color.darker(115).name()
@@ -765,7 +765,7 @@ class ArtisanConfirmSaveDialog(ArtisanDialog):
         palette = self.palette()
         accent_color = palette.color(QPalette.ColorRole.Accent)
         if not accent_color.isValid() or platform.system() != 'darwin':
-            accent_color = QColor('#3979ae')  # Fallback artisan button blue if OS provides none (and on Windows/Linux)
+            accent_color = QColor('#0F3E36')  # Fallback brand green if OS provides none (and on Windows/Linux)
         # Generate math-driven lighting variants for the accent button
         accent_name = accent_color.name()
         accent_hover = accent_color.lighter(115).name() if aw.app.darkmode else accent_color.darker(115).name()
@@ -920,7 +920,7 @@ class ArtisanYesNoCancelDialog(ArtisanDialog):
         palette = self.palette()
         accent_color = palette.color(QPalette.ColorRole.Accent)
         if not accent_color.isValid() or platform.system() != 'darwin':
-            accent_color = QColor('#3979ae')  # Fallback artisan button blue if OS provides none (and on Windows/Linux)
+            accent_color = QColor('#0F3E36')  # Fallback brand green if OS provides none (and on Windows/Linux)
         # Generate math-driven lighting variants for the accent button
         accent_name = accent_color.name()
         accent_hover = accent_color.lighter(115).name() if aw.app.darkmode else accent_color.darker(115).name()
@@ -1512,7 +1512,7 @@ class RoundedArtisanDialog(ArtisanDialog):
         # style
         self.container.setStyleSheet("""
             QWidget#ContainerWidget {
-                background-color: #4D97C3;
+                background-color: #0F3E36;
                 border: none;
                 border-radius: 30px;
             }
@@ -1533,11 +1533,11 @@ class RoundedArtisanDialog(ArtisanDialog):
             }
             QPushButton:hover {
                 background-color: white;
-                color: #4D97C3;
+                color: #0F3E36;
             }
             QPushButton:pressed {
                 background-color: #F0F0F0;
-                color: #4D97C3;
+                color: #0F3E36;
             }
 
         """)
@@ -1570,15 +1570,19 @@ def about_dialog(parent:QWidget, aw:'ApplicationWindow') -> None:
     dialog.setButtonTranslations(close_btn,'OK',QApplication.translate('Button','OK'))
 
     from PyQt6.QtSvgWidgets import QSvgWidget
-    logo = QSvgWidget(os.path.join(getResourcePath(), 'artisan-combo-mark-white.svg'))
+    logo = QSvgWidget()
+    logo.load(brand_logo_svg(CREAM))
     svg_renderer = logo.renderer()
     if svg_renderer is not None:
         svg_renderer.setAspectRatioMode(Qt.AspectRatioMode.KeepAspectRatio)
-    logo.setFixedWidth(200)
+    logo.setFixedSize(200, 67)
     logoLayout = QHBoxLayout()
     logoLayout.addSpacing(20)
     logoLayout.addWidget(logo)
     logoLayout.addSpacing(20)
+
+    name_label = QLabel(BRAND_NAME)
+    name_label.setStyleSheet('QLabel { color: #ffffff; font-size: 18px; font-weight: bold; }')
 
     version = f'v{__version__} {(__build__ if __build__ != '0' else '')}{(f' ({__revision__})' if __revision__ != '' else '')}' # type:ignore[reportUnnecessaryComparison, unused-ignore]
     version_label = QLabel(f'{application_viewer_name} version' if aw.app.artisanviewerMode else version)
@@ -1589,7 +1593,13 @@ def about_dialog(parent:QWidget, aw:'ApplicationWindow') -> None:
     if not appFrozen() or aw.official_build:
         unofficial_build_label.setVisible(False)
 
-    dev_label = QLabel(QApplication.translate('About', 'Core Developers'))
+    # AGPLv3 section 5 requires a dated notice of modification
+    notice_label = QLabel(ABOUT_NOTICE)
+    notice_label.setTextFormat(Qt.TextFormat.RichText)
+    notice_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+    notice_label.setOpenExternalLinks(True)
+
+    dev_label = QLabel(f"Artisan {QApplication.translate('About', 'Core Developers')}")
     font = dev_label.font()
     font.setBold(True)
     dev_label.setFont(font)
@@ -1605,9 +1615,13 @@ def about_dialog(parent:QWidget, aw:'ApplicationWindow') -> None:
 
     layout = QVBoxLayout()
     layout.addLayout(logoLayout)
+    layout.addSpacing(12)
+    layout.addWidget(name_label, alignment=Qt.AlignmentFlag.AlignCenter)
     layout.addWidget(version_label, alignment=Qt.AlignmentFlag.AlignCenter)
     layout.addWidget(unofficial_build_label, alignment=Qt.AlignmentFlag.AlignCenter)
     layout.addSpacing(20)
+    layout.addWidget(notice_label)
+    layout.addSpacing(10)
     layout.addWidget(dev_label)
     layout.addSpacing(3)
     layout.addWidget(core_developers)
@@ -1618,7 +1632,7 @@ def about_dialog(parent:QWidget, aw:'ApplicationWindow') -> None:
     layout.addSpacing(35)
     layout.addWidget(close_btn, alignment=Qt.AlignmentFlag.AlignCenter)
     layout.setSizeConstraint(QLayout.SizeConstraint.SetFixedSize)
-    layout.setContentsMargins(30, 5, 30, 20)
+    layout.setContentsMargins(30, 25, 30, 20)
     layout.setSpacing(0)
     dialog.container.setLayout(layout)
 

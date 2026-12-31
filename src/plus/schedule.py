@@ -135,11 +135,11 @@ tooltip_placeholder: Final[str] = '...'
 #
 plus_red_hover: Final[str] = '#B2153F'
 plus_red: Final[str] = '#BC2C52'
-plus_blue_hover: Final[str] = '#1985ba'
-plus_blue: Final[str] = '#147BB3'
+plus_blue_hover: Final[str] = '#1D5A4F'
+plus_blue: Final[str] = '#0F3E36'
 ## for selected schedule item:
-plus_alt_blue_hover: Final[str] = '#3d81ba'
-plus_alt_blue: Final[str] = '#3979ae'
+plus_alt_blue_hover: Final[str] = '#1D5A4F'
+plus_alt_blue: Final[str] = '#0F3E36'
 #
 white: Final[str] = 'white'
 dull_white: Final[str] = '#FDFDFD'
@@ -2377,7 +2377,7 @@ class ScheduleWindow(ArtisanResizeablDialog): # pyright:ignore[reportGeneralType
             palette = self.palette()
             accent_color = palette.color(QPalette.ColorRole.Accent)
             if not accent_color.isValid() or platform.system() != 'darwin':
-                accent_color = QColor('#3979ae')  # Fallback artisan button blue if OS provides none (and on Windows/Linux)
+                accent_color = QColor('#0F3E36')  # Fallback brand green if OS provides none (and on Windows/Linux)
             # Generate math-driven lighting variants for the accent button
             accent_name = accent_color.name()
             accent_hover = accent_color.lighter(115).name() if self.aw.app.darkmode else accent_color.darker(115).name()

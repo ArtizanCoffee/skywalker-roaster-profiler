@@ -67,9 +67,10 @@ if TYPE_CHECKING:
     import numpy.typing as npt # pylint: disable=unused-import
     from PyQt6.QtGui import QResizeEvent # pylint: disable=unused-import
 
+from artisanlib.artizan_brand import brand_theme_path
 from artisanlib.util import (to_ascii, uchr, fill_gaps, deltaLabelPrefix, deltaLabelUTF8, deltaLabelMathPrefix, stringfromseconds,
         fromFtoC, fromFtoCstrict, fromCtoF, fromCtoFstrict, RoRfromFtoC, RoRfromFtoCstrict, RoRfromCtoF, RoRfromCtoFstrict, toInt, toString,
-        toFloat, application_name, getResourcePath, getDirectory, convertWeight, right_to_left, float2str,
+        toFloat, getDirectory, convertWeight, right_to_left, float2str,
         abbrevString, scaleFloat2String, is_proper_temp, weight_units, render_weight, volume_units, float2float, timearray2index,
         events_internal_to_external_value, events_external_to_internal_value, smooth_list, computeDeltas, debugLogLevelActive)
 from artisanlib.time import ArtisanTime
@@ -406,19 +407,19 @@ class tgraphcanvas(QObject):
         #default palette of colors
         self.locale_str:str = locale
         self.alpha:dict[str,float] = {'analysismask':0.4,'statsanalysisbkgnd':1.0,'legendbg':0.8}
-        self.palette:dict[str,str] = {'background':'#ffffff','grid':'#e5e5e5','ylabel':'#808080','xlabel':'#808080','title':'#0c6aa6',
-                        'title_focus':'#cc0f50', 'title_hidden':'#808080',
+        self.palette:dict[str,str] = {'background':'#ffffff','grid':'#e5e5e5','ylabel':'#808080','xlabel':'#808080','title':'#0F3E36',
+                        'title_focus':'#976018', 'title_hidden':'#808080',
                         'rect1':'#e5e5e5','rect2':'#b2b2b2','rect3':'#e5e5e5','rect4':'#bde0ee','rect5':'#d3d3d3',
-                        'et':'#cc0f50','bt':'#0a5c90','xt':'#404040','yt':'#404040','deltaet':'#cc0f50',
-                        'deltabt':'#0a5c90','markers':'#000000','text':'#000000','watermarks':'#ffff00','timeguide':'#0a5c90',
+                        'et':'#976018','bt':'#0F3E36','xt':'#404040','yt':'#404040','deltaet':'#976018',
+                        'deltabt':'#0F3E36','markers':'#000000','text':'#000000','watermarks':'#ffff00','timeguide':'#0F3E36',
                         'canvas':'#f8f8f8','legendbg':'#ffffff','legendborder':'#a9a9a9',
                         'specialeventbox':'#ff5871','specialeventtext':'#ffffff',
                         'bgeventmarker':'#7f7f7f','bgeventtext':'#000000',
-                        'mettext':'#ffffff','metbox':'#cc0f50',
-                        'aucguide':'#0c6aa6','messages':'#585656','aucarea':'#767676',
+                        'mettext':'#ffffff','metbox':'#976018',
+                        'aucguide':'#0F3E36','messages':'#585656','aucarea':'#767676',
                         'analysismask':'#bababa','statsanalysisbkgnd':'#ffffff'}
         self.palette1 = self.palette.copy()
-        self.EvalueColor_default:Final[list[str]] = ['#43a7cf','#49b160','#800080','#ad0427']
+        self.EvalueColor_default:Final[list[str]] = ['#3F6B60','#976018','#4E352A','#A4442B']
         self.EvalueTextColor_default:Final[list[str]] = ['#ffffff','#ffffff','#ffffff','#ffffff']
 
         self.playbackdrop_min_roasttime:int = 4*60 # in seconds; DROP is not replayed before this time after CHARGE
@@ -12350,7 +12351,7 @@ class tgraphcanvas(QObject):
         #load selected dictionary
         if color == 1:
             self.aw.sendmessage(QApplication.translate('Message','Colors set to defaults'))
-            fname = os.path.join(getResourcePath(), 'Themes', application_name, 'Default.athm')
+            fname = brand_theme_path()
             if os.path.isfile(fname) and not self.flagon:
                 self.aw.loadSettings_theme(fn=fname,remember=False,reset=False)
                 self.aw.sendmessage(QApplication.translate('Message','Colors set to Default Theme'))
@@ -12532,8 +12533,8 @@ class tgraphcanvas(QObject):
                 title_artist.set_in_layout(False) # remove x-axis labels from tight_layout calculation
 
                 #create water marks 6-7 anf 8-9
-                self.ax1.bar(.1, .1, width=2.*pi, bottom=.6,color='#0c6aa6',linewidth=0.,alpha = .1)
-                self.ax1.bar(.1, .1, width=2.*pi, bottom=.8,color='#0c6aa6',linewidth=0.,alpha = .1)
+                self.ax1.bar(.1, .1, width=2.*pi, bottom=.6,color='#0F3E36',linewidth=0.,alpha = .1)
+                self.ax1.bar(.1, .1, width=2.*pi, bottom=.8,color='#0F3E36',linewidth=0.,alpha = .1)
 
                 #delete degrees ticks to annotate flavor characteristics
                 for tick in self.ax1.xaxis.get_major_ticks():
@@ -12589,12 +12590,12 @@ class tgraphcanvas(QObject):
                         for i,_ in enumerate(backgroundplotf):
                             backgroundplotf[i] /= 10.
 
-                        self.flavorchart_background_plot, = self.ax1.plot(self.flavorchart_angles,backgroundplotf,color='#cc0f50',marker='o',alpha=.5)
+                        self.flavorchart_background_plot, = self.ax1.plot(self.flavorchart_angles,backgroundplotf,color='#976018',marker='o',alpha=.5)
                         #needs matplotlib 1.0.0+
                         self.ax1.fill_between(self.flavorchart_angles,0,backgroundplotf, facecolor='#ff5871', alpha=0.1, interpolate=True)
 
                 #add to plot
-                self.flavorchart_plot, = self.ax1.plot(self.flavorchart_angles,numpy.array(self.flavorchart_plotf),color='#0c6aa6',marker='o')
+                self.flavorchart_plot, = self.ax1.plot(self.flavorchart_angles,numpy.array(self.flavorchart_plotf),color='#0F3E36',marker='o')
 
                 if self.title_text is not None:
                     legend_handles.append(self.flavorchart_plot)
@@ -12603,7 +12604,7 @@ class tgraphcanvas(QObject):
                     legend_handles.append(self.flavorchart_background_plot)
                     legend_labels.append(self.titleB if self.roastbatchnrB == 0 else f'{self.roastbatchprefixB}{self.roastbatchnrB} {self.titleB}')
 
-                self.flavorchart_fill = self.ax1.fill_between(self.flavorchart_angles,0,numpy.array(self.flavorchart_plotf), facecolor='#1985ba', alpha=0.1, interpolate=True)
+                self.flavorchart_fill = self.ax1.fill_between(self.flavorchart_angles,0,numpy.array(self.flavorchart_plotf), facecolor='#1D5A4F', alpha=0.1, interpolate=True)
 
                 #add legend
                 prop = self.aw.mpl_fontproperties.copy()
@@ -12678,7 +12679,7 @@ class tgraphcanvas(QObject):
         except Exception: # pylint: disable=broad-except
             pass
         if self.ax1 is not None:
-            self.flavorchart_fill = self.ax1.fill_between(numpy.array(self.flavorchart_angles), 0, numpy.array(self.flavorchart_plotf), facecolor='#1985ba', alpha=0.1, interpolate=True)
+            self.flavorchart_fill = self.ax1.fill_between(numpy.array(self.flavorchart_angles), 0, numpy.array(self.flavorchart_plotf), facecolor='#1D5A4F', alpha=0.1, interpolate=True)
 
         # total score
         score = self.calcFlavorChartScore()
@@ -18551,7 +18552,7 @@ class tgraphcanvas(QObject):
                                 self.aw.sendmessage(f"[ {QApplication.translate('Label', 'DROP')} ] {timez}", style="background-color:'#f07800';",append=False)
                             elif index == 7:
                                 timez = stringfromseconds(self.timex[self.timeindex[7]] - self.timex[self.timeindex[0]])
-                                self.aw.sendmessage(f"[ {QApplication.translate('ComboBox', 'COOL END')} ] {timez}", style="background-color:'#6FB5D1';",append=False)
+                                self.aw.sendmessage(f"[ {QApplication.translate('ComboBox', 'COOL END')} ] {timez}", style="background-color:'#5C8A7E';",append=False)
                             orange_blue_msg_sent = True
                             break
                         axfig = self.ax.get_figure()
