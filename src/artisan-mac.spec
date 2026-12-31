@@ -63,7 +63,7 @@ except Exception:
 SUPPORTED_LANGUAGES = ['ar', 'bg', 'cs', 'da', 'de','el','en','es','fa','fi','fr','gd', 'he','hu','id','it','ja','ko','lv', 'nl','no','pl','pt_BR','pt','sk', 'sv','th','tr','uk','vi','zh_CN','zh_TW']
 
 DATA_FILES = [
-        (r'Assets.car', '.'),
+#        (r'Assets.car', '.'), # contains the icon of the original artisan app
         (r'artisanProfile.icns', '.'),
         (r'artisanAlarms.icns', '.'),
         (r'artisanPalettes.icns', '.'),
@@ -227,7 +227,7 @@ with open('Info.plist', 'rb') as infile:
                     'NSHumanReadableCopyright': LICENSE,
                     'NSHighResolutionCapable': True,
 #                    'UIDesignRequiresCompatibility': True, # run in compatibility mode, keeping the existing look and metrics of pre v26 macOS releases
-                    'CFBundleIconName': 'artisan-liquid-glass'
+#                    'CFBundleIconName': 'artisan-liquid-glass' # icon of the original artisan app in Assets.car
                 })
 
 bundle_obj = exe
@@ -247,7 +247,7 @@ if not onefile:
 
 app = BUNDLE(bundle_obj,
           name='artisan.app',
-          icon='artisan.icns',
+          icon='artizan.icns',
           bundle_identifier='org.artisan-scope.artisan',
           info_plist=plist)
 

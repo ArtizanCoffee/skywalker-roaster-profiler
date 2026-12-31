@@ -197,7 +197,7 @@ exe = EXE(pyz,
           debug=False,
           strip=False, # =True fails
           upx=True, # not installed
-          icon='artisan.ico',
+          icon='artizan.ico',
           version='version_info-win.txt',
           console=False) # was True
 
@@ -278,7 +278,7 @@ copy_file(YOCTO_BIN + r'\yapi64.dll', TARGET + r'_internal\yoctopuce\cdll')
 # YOCTO HACK END
 
 for fn in [
-    'artisan.png',
+    # 'artisan.png', # replaced by includes/Icons/artizan-icon.png
     'artisanAlarms.ico',
     'artisanProfile.ico',
     'artisanPalettes.ico',

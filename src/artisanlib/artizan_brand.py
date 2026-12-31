@@ -28,7 +28,7 @@ import logging
 from typing import Final, TYPE_CHECKING, override
 
 from PyQt6.QtCore import Qt, QByteArray, QEvent, QEventLoop, QObject, QRectF, QSettings
-from PyQt6.QtGui import QColor, QFont, QPainter, QPalette, QPixmap
+from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPixmap
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import QApplication, QSplashScreen
 
@@ -53,12 +53,17 @@ PAPER: Final[str] = '#FBF7F2'       # light cream, behind text and curves
 CARAMEL_LIGHT: Final[str] = '#C4914D' # caramel readable on dark backgrounds
 
 LOGO_FILE: Final[str] = 'artizan-logo.svg'
+HAND_FILE: Final[str] = 'artizan-hand.svg'
+ICON_FILE: Final[str] = 'artizan-icon.png' # packaged apps use artizan.icns and artizan.ico
 THEME_FILE: Final[str] = 'Artizan Roast.athm'
 THEME_APPLIED_KEY: Final[str] = 'ArtizanRoastThemeApplied'
 
 
 # original sponsor and donation boxes on the dashboard
 SHOW_SPONSOR_AND_DONATION: Final[bool] = False
+
+# shown on the splash screen; the full notices are in the About window
+BASED_ON: Final[str] = 'Based on Artisan Roaster Scope'
 
 # shown in the About window
 MODIFIED_SINCE: Final[str] = 'December 31, 2026'
@@ -74,6 +79,10 @@ ABOUT_NOTICE: Final[str] = (
 def brand_logo_svg(color:str) -> QByteArray:
     with open(os.path.join(getResourcePath(), 'Icons', LOGO_FILE), encoding='utf-8') as f:
         return QByteArray(f.read().replace(GREEN, color).encode('utf-8'))
+
+
+def brand_icon() -> QIcon:
+    return QIcon(os.path.join(getResourcePath(), 'Icons', ICON_FILE))
 
 
 def brand_theme_path() -> str:
@@ -116,7 +125,8 @@ def apply_brand_theme_once(aw:'ApplicationWindow') -> None:
 class BrandSplashScreen(QSplashScreen):
 
     WIDTH: Final[int] = 560
-    HEIGHT: Final[int] = 320
+    HEIGHT: Final[int] = 460
+    HAND_HEIGHT: Final[int] = 130
     LOGO_WIDTH: Final[int] = 340
     MIN_VISIBLE: Final[float] = 10 # seconds the splash screen stays up at least
 
@@ -143,7 +153,11 @@ class BrandSplashScreen(QSplashScreen):
                 logo_height = self.LOGO_WIDTH * size.height() / size.width()
                 painter = QPainter(pixmap)
                 painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-                renderer.render(painter, QRectF((self.WIDTH - self.LOGO_WIDTH) / 2, 125 - logo_height / 2, self.LOGO_WIDTH, logo_height))
+                renderer.render(painter, QRectF((self.WIDTH - self.LOGO_WIDTH) / 2, 248 - logo_height / 2, self.LOGO_WIDTH, logo_height))
+                hand = QSvgRenderer(os.path.join(getResourcePath(), 'Icons', HAND_FILE))
+                if hand.isValid():
+                    hand_width = self.HAND_HEIGHT * hand.viewBoxF().width() / hand.viewBoxF().height()
+                    hand.render(painter, QRectF((self.WIDTH - hand_width) / 2, 36, hand_width, self.HAND_HEIGHT))
                 painter.end()
         except Exception as e: # pylint: disable=broad-except
             _log.exception(e) # a missing logo must not prevent the app from starting
@@ -157,13 +171,17 @@ class BrandSplashScreen(QSplashScreen):
         font.setPixelSize(16)
         painter.setFont(font)
         painter.setPen(QColor(CREAM))
-        painter.drawText(QRectF(0, 222, self.WIDTH, 26), Qt.AlignmentFlag.AlignCenter, f'Loading {BRAND_NAME}…')
-        bar = QRectF((self.WIDTH - self.LOGO_WIDTH) / 2, 264, self.LOGO_WIDTH, 4)
+        painter.drawText(QRectF(0, 342, self.WIDTH, 26), Qt.AlignmentFlag.AlignCenter, f'Loading {BRAND_NAME}…')
+        bar = QRectF((self.WIDTH - self.LOGO_WIDTH) / 2, 384, self.LOGO_WIDTH, 4)
         painter.fillRect(bar, QColor(255, 255, 255, 40))
         # the bar fills evenly over the time the splash screen is up, but never ahead of the loading
         elapsed = (time.monotonic() - self._shown_at) / self.MIN_VISIBLE
         bar.setWidth(bar.width() * max(0., min(1., elapsed, self._progress)))
         painter.fillRect(bar, QColor(CARAMEL_LIGHT))
+        font.setPixelSize(13)
+        painter.setFont(font)
+        painter.setPen(QColor(SAND))
+        painter.drawText(QRectF(0, 412, self.WIDTH, 22), Qt.AlignmentFlag.AlignCenter, BASED_ON)
 
     @override
     def mousePressEvent(self, a0:object) -> None:

@@ -573,7 +573,8 @@ app.setOrganizationName(application_organization_name)                  #needed 
 app.setOrganizationDomain(application_organization_domain)              #needed by QSettings() to store windows geometry in operating system
 
 # Artizan Roast branding
-from artisanlib.artizan_brand import BRAND_NAME, BrandSplashScreen, apply_brand_palette, apply_brand_theme_once
+from artisanlib.artizan_brand import BRAND_NAME, BrandSplashScreen, apply_brand_palette, apply_brand_theme_once, brand_icon
+app.setWindowIcon(brand_icon()) # on macOS also the icon in the Dock
 apply_brand_palette(app, app.darkmode)
 if app.style_hints is not None:
     app.style_hints.colorSchemeChanged.connect(lambda scheme: apply_brand_palette(app, scheme == Qt.ColorScheme.Dark))
@@ -663,7 +664,7 @@ _log.info('exec: %s', sys.executable)
 if platform.system().startswith('Windows'):
     # on Windows we use the Fusion style per default which supports the dark mode
     app.setStyle('Fusion')
-    app.setWindowIcon(QIcon(os.path.join(getAppPath(),'artisan.png')))
+    app.setWindowIcon(brand_icon())
     # set artisan accent color
     app_style_palette = app.palette()
     app_style_palette.setColor(QPalette.ColorRole.Accent,  QColor('#0F3E36'))

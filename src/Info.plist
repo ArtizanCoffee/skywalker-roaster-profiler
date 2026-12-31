@@ -110,7 +110,7 @@
 	<key>CFBundleGetInfoString</key>
 	<string>artisan scope</string>
 	<key>CFBundleIconFile</key>
-	<string>artisan.icns</string>
+	<string>artizan.icns</string>
 	<key>CFBundleIdentifier</key>
 	<string>org.artisan-scope.artisan</string>
 	<key>CFBundleInfoDictionaryVersion</key>
