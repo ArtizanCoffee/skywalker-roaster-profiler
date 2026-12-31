@@ -163,9 +163,14 @@ mkdir dist/Machines
 find includes/Machines -name '.*.aset' -exec rm -r {} \;
 cp -R includes/Machines/* dist/Machines
 
+mkdir dist/Manuals
+cp -R includes/Manuals/* dist/Manuals
+
 mkdir dist/Themes
 find includes/Themes -name '.*.athm' -exec rm -r {} \;
 cp -R includes/Themes/* dist/Themes
+mkdir dist/Fonts
+cp -R includes/Fonts/* dist/Fonts
 
 mkdir dist/Icons
 find includes/Icons -name '.*.aset' -exec rm -r {} \;
@@ -177,6 +182,10 @@ cp -R includes/Icons/* dist/Icons
 keep_qt_modules="libQt6Concurrent libQt6Core libQt6DBus libQt6Gui libQt6Network
  libQt6PrintSupport libQt6Svg libQt6WaylandClient libQt6WaylandEglClientHwIntegration
  libQt6Widgets libQt6WlShellIntegration libQt6XcbQpa libQt6SvgWidgets"
+
+# needed by QtWebEngine, which shows the manuals and store pages inside the app (artizan_browser.py)
+keep_qt_modules="${keep_qt_modules} libQt6OpenGL libQt6Positioning libQt6Qml libQt6QmlMeta libQt6QmlModels libQt6QmlWorkerScript
+ libQt6Quick libQt6QuickWidgets libQt6WebChannel libQt6WebEngineCore libQt6WebEngineWidgets"
 
 
 

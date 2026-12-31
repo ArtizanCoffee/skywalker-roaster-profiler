@@ -40,6 +40,9 @@ uuid_tag: Final[str] = 'roastUUID' # as used in .alog profiles, send as 'roast_i
 schedule_uuid_tag: Final[str] = 'scheduleID' # send as 's_item_id' as part of the sync record to the server
 schedule_date_tag: Final[str] = 'scheduleDate' # send as 's_item_date' as part of the sync record to the server
 
+# if False, nothing connects or links to the service; set on start from ORIGINAL_ACCOUNTS in artisanlib/artizan_brand.py
+service_enabled:bool = True
+
 # Service URLs
 
 # # LOCAL SETUP

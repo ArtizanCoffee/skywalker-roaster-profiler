@@ -1,0 +1,57 @@
+# COPYRIGHT (C) 2010-2026 The artisan team represented by
+#   Marko Luther <marko.luther@gmx.net> (maintainer) and all contributors
+#
+# LICENSE
+# This program or module is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
+# Skywalker Cubean: no computer connection, temperatures are typed in during the roast (device NONE)
+# batch size from the A11102 manual: 150-300g, best 200g
+
+[General]
+roastertype_setup=Skywalker Cubean
+
+[Units]
+weight=g
+
+[Device]
+id=18
+PIDbuttonflag=false
+Controlbuttonflag=false
+
+[ArduinoPID]
+pidOnCHARGE=false
+
+[ExtraEventButtons]
+extraeventsbuttonsflags=0, 0, 0
+extraeventstypes=@Invalid()
+extraeventsvalues=@Invalid()
+extraeventsactions=@Invalid()
+extraeventsvisibility=@Invalid()
+extraeventsactionstrings=@Invalid()
+extraeventslabels=@Invalid()
+extraeventsdescriptions=@Invalid()
+extraeventbuttoncolor=@Invalid()
+extraeventbuttontextcolor=@Invalid()
+
+[ExtraDev]
+extradevices=@Invalid()
+
+[Sliders]
+slidervisibilities=0, 0, 0, 0
+slideractions=0, 0, 0, 0
+
+[MachineSetup]
+capacity=0.2
+heating_type=3

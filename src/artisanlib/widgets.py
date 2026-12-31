@@ -46,7 +46,8 @@ from PyQt6.QtWidgets import (QApplication, QSplitter, QSplitterHandle, QLabel, Q
     QTabWidget, QTabBar)
 from PyQt6.QtGui import QPen, QPainter, QFontMetrics, QColor, QCursor, QEnterEvent, QPaintEvent, QIcon
 
-from artisanlib.util import stringtoseconds, createGradient,getStyleIconPath
+from artisanlib.util import stringtoseconds, getStyleIconPath
+from artisanlib.artizan_look import NEW_LOOK, major_button_style, paint_display
 from artisanlib.styles import text_edit_style, artisan_minor_push_button_style
 
 
@@ -196,6 +197,9 @@ class RoastsComboBox(MyQComboBox):
                     self.addItems(roasts)
                 else:
                     self.addItems([self.edited] + roasts)
+                view = self.view()
+                if isinstance(view, QListView):
+                    view.setRowHidden(0, self.edited == '' and self.count() > 1) # no blank line above the recent roasts
             except Exception: # pylint: disable=broad-except
                 pass
             self.blockSignals(False)
@@ -543,6 +547,19 @@ class MyQLCDNumber(QLCDNumber):
     double_clicked = pyqtSignal()
 
     @override
+    def display(self, *args:Any) -> None: # type:ignore[override]
+        self.text = str(args[0]) # QLCDNumber does not tell what it shows
+        super().display(*args)
+        self.update() # QLCDNumber only repaints on changes of its segments
+
+    @override
+    def paintEvent(self, a0:QPaintEvent|None) -> None:
+        if NEW_LOOK:
+            paint_display(self, getattr(self, 'text', ''))
+        else:
+            super().paintEvent(a0)
+
+    @override
     def mousePressEvent(self, a0:'QMouseEvent|None') -> None:
         super().mousePressEvent(a0)
         if a0 is not None:
@@ -724,7 +741,7 @@ class EventPushButton(QPushButton):
         self.default_style = pushButtonColorStyle('*',
             selector='[Selected=false]',
             state=':!flat:!hover:!pressed',
-            background=createGradient(background_color))
+            background=background_color)
         self.setStyleSheet(self.default_style)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -818,7 +835,7 @@ class AnimatedMajorEventPushButton(MajorEventPushButton):
         return QColor()
 
     def setBackColor(self, color:QColor) -> None:
-        self.setStyleSheet(f'QPushButton:!flat:!pressed{{background-color:{color.name()};}}')
+        self.setStyleSheet(f"{major_button_style() if NEW_LOOK else ''}QPushButton:!flat:!pressed{{background-color:{color.name()};}}")
 
     zcolor = pyqtProperty(QColor, getBackColor, setBackColor)
 

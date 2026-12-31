@@ -139,8 +139,8 @@ hiddenimports_list=[#'charset_normalizer.md__mypyc', # part of requests 2.28.2 #
                             'win32cred',
                             'win32timezone',
                             'babel.numbers',  # should not be needed as it got fixed in pyinstaller 6.11
-#                            'PyQt6.QtWebChannel',
-#                            'PyQt6.QtWebEngineCore',
+                            'PyQt6.QtWebEngineCore', # shows the manuals and store pages inside the app (artizan_browser.py)
+                            'PyQt6.QtWebEngineWidgets',
                             'importlib_resources',
                             'winrt.windows.foundation.collections'
                             ]
@@ -358,11 +358,16 @@ for fn in [
 make_dir(TARGET + 'Machines')
 xcopy_files(r'includes\Machines', TARGET + 'Machines')
 
+make_dir(TARGET + 'Manuals')
+xcopy_files(r'includes\Manuals', TARGET + 'Manuals')
+
 make_dir(TARGET + 'Themes')
 xcopy_files(r'includes\Themes', TARGET + 'Themes')
 
 make_dir(TARGET + 'Icons')
 xcopy_files(r'includes\Icons', TARGET + 'Icons')
+make_dir(TARGET + 'Fonts')
+xcopy_files(r'includes\Fonts', TARGET + 'Fonts')
 
 
 ###################################

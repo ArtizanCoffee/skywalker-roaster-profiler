@@ -30,6 +30,7 @@ import logging
 from artisanlib.dialogs import ArtisanResizeablDialog
 from artisanlib.widgets import MyQLabel, MyQLCDNumber, ClickableLCDFrame
 from artisanlib.util import rgba_colorname2argb_colorname
+from artisanlib.artizan_themes import readable_color
 
 from PyQt6.QtCore import (Qt, QSettings, pyqtSlot, QPoint)
 from PyQt6.QtWidgets import (QApplication, QFrame, QWidget, QLCDNumber, QHBoxLayout, QVBoxLayout)
@@ -746,12 +747,12 @@ class LargeExtraLCDs(LargeLCDs):
         super().updateStyles(update_labels=False)
         for i,s in enumerate(self.lcds1styles):
             try:
-                self.lcds1labelsUpper[i].setStyleSheet(f'QLabel {{ color: {self.aw.qmc.extradevicecolor1[i][:7]}; background-color: {self.aw.lcdpaletteB[s][:7]};}}')
+                self.lcds1labelsUpper[i].setStyleSheet(f'QLabel {{ color: {readable_color(self.aw.qmc.extradevicecolor1[i], self.aw.lcdpaletteB[s])[:7]}; background-color: {self.aw.lcdpaletteB[s][:7]};}}')
             except Exception: # pylint: disable=broad-except
                 pass
         for i,s in enumerate(self.lcds2styles):
             try:
-                self.lcds2labelsUpper[i].setStyleSheet(f'QLabel {{ color: {self.aw.qmc.extradevicecolor2[i][:7]}; background-color: {self.aw.lcdpaletteB[s][:7]};}}')
+                self.lcds2labelsUpper[i].setStyleSheet(f'QLabel {{ color: {readable_color(self.aw.qmc.extradevicecolor2[i], self.aw.lcdpaletteB[s])[:7]}; background-color: {self.aw.lcdpaletteB[s][:7]};}}')
             except Exception: # pylint: disable=broad-except
                 pass
 

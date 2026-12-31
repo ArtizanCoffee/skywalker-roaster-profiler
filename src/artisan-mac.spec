@@ -139,7 +139,9 @@ DATA_FILES = [
         (r'includes/NotoSansMono-Regular.ttf', '.'),
         (r'includes/artisan_public_key.pem', '.'),
         (r'includes/Machines', './Machines'),
+        (r'includes/Manuals', './Manuals'),
         (r'includes/Themes', './Themes'),
+        (r'includes/Fonts', './Fonts'),
         (r'includes/Icons', './Icons'),
         (r'includes/logging.json', '.'),
 	(r'includes/release-sponsor-logo.svg', '.'),
@@ -162,7 +164,7 @@ BINARIES.extend([(os.path.join(get_package_paths('Phidget22')[1], '.libs/libphid
 a = Analysis(['artisan.py'],
              binaries=BINARIES,
              datas=DATA_FILES,
-             hiddenimports=['babel.numbers'], # should not be needed as it got fixed in pyinstaller 6.11
+             hiddenimports=['PyQt6.QtWebEngineCore', 'PyQt6.QtWebEngineWidgets', 'babel.numbers'], # should not be needed as it got fixed in pyinstaller 6.11
              hooksconfig={
                 'matplotlib': {
                 'backends': ['QtAgg', 'svg', 'pdf'] # 'auto',  # auto-detect; the default behavior (QtAgg
@@ -298,6 +300,18 @@ Qt_modules = [
     'QtDBus',
     'QtPdf',
     'QtSvgWidgets',
+    # needed by QtWebEngine, which shows the manuals and store pages inside the app (artizan_browser.py)
+    'QtOpenGL',
+    'QtPositioning',
+    'QtQml',
+    'QtQmlMeta',
+    'QtQmlModels',
+    'QtQmlWorkerScript',
+    'QtQuick',
+    'QtQuickWidgets',
+    'QtWebChannel',
+    'QtWebEngineCore',
+    'QtWebEngineWidgets',
 ]
 Qt_frameworks = [module + '.framework' for module in Qt_modules]
 

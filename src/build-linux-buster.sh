@@ -147,9 +147,14 @@ mkdir dist/Machines
 find includes/Machines -name '.*.aset' -exec rm -r {} \;
 cp -R includes/Machines/* dist/Machines
 
+mkdir dist/Manuals
+cp -R includes/Manuals/* dist/Manuals
+
 mkdir dist/Themes
 find includes/Themes -name '.*.athm' -exec rm -r {} \;
 cp -R includes/Themes/* dist/Themes
+mkdir dist/Fonts
+cp -R includes/Fonts/* dist/Fonts
 
 mkdir dist/Icons
 find includes/Icons -name '.*.aset' -exec rm -r {} \;

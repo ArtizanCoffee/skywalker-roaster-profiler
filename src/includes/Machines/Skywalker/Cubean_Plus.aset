@@ -1,0 +1,194 @@
+# COPYRIGHT (C) 2010-2026 The artisan team represented by
+#   Marko Luther <marko.luther@gmx.net> (maintainer) and all contributors
+#
+# LICENSE
+# This program or module is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+# Skywalker Cubean Plus: connects via USB or Bluetooth, speaks the TC4 serial protocol
+# all connection and control values are taken unchanged from the Artisan settings file of the manufacturer Akimita (Skywalker Series - Cubean+, 2025-08-07)
+
+[General]
+roastertype_setup=Skywalker Cubean Plus
+Mode=C
+backgroundPlaybackEvents=true
+backgroundPlaybackDROP=true
+replayType=0
+replayDropType=0
+specialeventplaybackaid=true, true, true, true
+specialeventplayback=true, true, true, true
+specialeventplaybackramp=false, false, false, false
+Delay=1500
+filterDropOuts=true
+dropSpikes=false
+dropDuplicates=true
+dropDuplicatesLimit=0.3
+
+[Device]
+id=19
+controlETpid=0, 1
+readBTpid=1, 2
+arduinoETChannel=2
+arduinoBTChannel=1
+arduinoATChannel=None
+ArduinoFILT=95, 95, 95, 95
+PIDbuttonflag=false
+Controlbuttonflag=true
+
+[events]
+showEtypes=true, true, false, true, false
+autoCharge=true
+autoDrop=true
+autoChargeMode=0
+autoDropMode=0
+
+[SerialPort]
+comport=COM7
+baudrate=115200
+bytesize=8
+stopbits=1
+parity=N
+timeout=0.6
+
+[ArduinoPID]
+pidOnCHARGE=true
+loadpidfrombackground=false
+createEvents=false
+loadRampSoakFromProfile=false
+loadRampSoakFromBackground=false
+svLabel=
+svValues=0, 0, 0, 0, 0, 0, 0, 0
+svRamps=0, 0, 0, 0, 0, 0, 0, 0
+svSoaks=0, 0, 0, 0, 0, 0, 0, 0
+svActions=-1, -1, -1, -1, -1, -1, -1, -1
+svBeeps=false, false, false, false, false, false, false, false
+svDescriptions=, , , , , , , 
+svSlider=true
+svButtons=false
+svMode=2
+svLookahead=20
+dutySteps=1
+svSliderMin=60
+svSliderMax=220
+svValue=181
+svSync=0
+dutyMin=0
+dutyMax=100
+positiveTargetRangeLimit=false
+positiveTargetMin=0
+positiveTargetMax=100
+negativeTargetRangeLimit=false
+negativeTargetMin=0
+negativeTargetMax=100
+derivative_filter=0
+pidKp=15
+pidKi=0.07
+pidKd=0.06
+pidSource=1
+pidCycle=1000
+pidPositiveTarget=4
+pidNegativeTarget=0
+invertControl=false
+
+[DefaultButtons]
+buttonvisibility=true, true, true, true, true, true, true, true
+buttonactions=1, 1, 1, 1, 1, 1, 1, 1
+buttonactionstrings="EVT,1", "EVT,3", "EVT,4", "EVT,5", "EVT,6", "EVT,7", "EVT,8", "EVT,9"
+extrabuttonactions=0, 0, 0
+extrabuttonactionstrings=, , 
+xextrabuttonactions=0, 0
+xextrabuttonactionstrings=, 
+
+[ExtraDev]
+extradevices=32, 44, 22
+extraname1={3}, SV, 
+extraname2={0}, , Heater
+extramathexpression1=, , 
+extramathexpression2=, , 
+extradevicecolor1=#ad0427, #ff9300, #ffff00
+extradevicecolor2=#48abff, #000000, #f95300
+extraLCDvisibility1=false, false, false, false, false, false, false, false, true, true
+extraLCDvisibility2=false, false, true, false, false, false, false, false, true, true
+extraCurveVisibility1=false, false, false, true, true, true, true, true, true, true
+extraCurveVisibility2=false, false, true, true, true, true, true, true, true, true
+extraDelta1=false, false, false, false, false, false, false, false, false, false
+extraDelta2=false, false, false, false, false, false, false, false, false, false
+extraFill1=0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+extraFill2=0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+[ExtraComm]
+extracomport=COM1, COM1, COM1
+extrabaudrate=19200, 19200, 9600
+extrabytesize=8, 8, 8
+extraparity=N, N, E
+extrastopbits=1, 1, 1
+extratimeout=0.5, 0.5, 0.5
+
+[CurveStyles]
+extralinestyles1=-, -, -
+extralinestyles2=-, -, -
+extradrawstyles1=default, default, default
+extradrawstyles2=default, default, default
+extralinewidths1=1, 1, 1
+extralinewidths2=1, 1, 1
+extramarkers1=None, None, None
+extramarkers2=None, None, None
+extramarkersizes1=6, 6, 6
+extramarkersizes2=6, 6, 6
+
+[ExtraEventButtons]
+buttonlistmaxlen=14
+extraeventstypes=8, 8, 5, 5, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 3, 4, 4, 4, 4, 4
+extraeventsvalues=1.5, -1.5, 1.5, -1.5, 1, 1, 11, 10.5, 10, 9.5, 9, 1, 1, 1, 1, 1, 1, 1, 11, 9, 7, 5, 3
+extraeventsactionstrings="OT1,{}", "OT1,{}", "OT2,{}", "OT2,{}", "CLDN,ON", "CLDN,OF", "OT3,{}", "OT3,{}", "OT3,{}", "OT3,{}", "OT3,{}", "OT3,{}", "OT3,{}", "OT3,{}", "OT3,{}", "OT3,{}", "OT2,{}", "OT1,{}", "OT4,{}", "OT4,{}", "OT4,{}", "OT4,{}", "OT4,{}"
+extraeventsactions=1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+extraeventsdescriptions=, , , , , , , , , , , , , , , , , , , , , , 
+extraeventsvisibility=1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1
+extraeventslabels=+5%\n\\t, -5%\n\\t, +5%\n\\t, -5%\n\\t, \\1\nBeans Cooling, \\0\nBeans Cooling, 100%≈68rpm\n\\t, 95%≈65rpm\n\\t, 90%≈62rpm\n\\t, 85%≈58rpm\n\\t, 80%≈55rpm\n\\t, , , , , \\0\n\\t, \\0\n\\t, \\0\n\\t, 100%\nFilter, 80%\nFilter, 60%\nFilter, 40%\nFilter, 20%\nFilter
+extraeventbuttoncolor=#f9f900, #f9f900, #4d9eed, #4d9eed, #ffffff, #ffffff, #df8c2d, #df8c2d, #df8c2d, #df8c2d, #df8c2d, #80531a, #80531a, #80531a, #80531a, #df8c2d, #4d9eed, #f9f900, #0fcc0f, #0fcc0f, #0fcc0f, #0fcc0f, #0fcc0f
+extraeventbuttontextcolor=#000000, #000000, #000000, #000000, #000000, #262626, #000000, #000000, #000000, #000000, #000000, #262626, #262626, #262626, #262626, #262626, #262626, #262626, #262626, #262626, #262626, #262626, #262626
+extraeventsbuttonsflags=0, 1, 1
+
+[Sliders]
+slidervisibilities=1, 1, 0, 1
+eventsliderKeyboardControl=true
+eventsliderAlternativeLayout=false
+slideractions=1, 1, 1, 1
+slidercommands="OT2,{}", "OT3,{}", , "OT1,{}"
+slideroffsets=0, 0, 0, 0
+sliderfactors=1, 1, 1, 1
+slidermin=0, 80, 0, 0
+slidermax=100, 100, 100, 100
+eventslidersflags=0, 1, 1
+eventsliderBernoulli=0, 0, 0, 0
+eventslidercoarse=2, 2, 0, 2
+eventslidertemp=0, 0, 0, 0
+eventsliderunits=%, %, , %
+ModeTempSliders=C
+
+[Quantifiers]
+quantifieractive=1, 0, 0, 1
+quantifiersource=3, 0, 0, 2
+eventquantifierSV=0, 0, 0, 0
+quantifiermin=0, 0, 0, 0
+quantifiermax=100, 100, 100, 100
+quantifiercoarse=0, 0, 0, 0
+eventquantifieraction=0, 0, 0, 0
+clusterEventsFlag=false
+
+[Units]
+weight=g
+
+[MachineSetup]
+capacity=0.2
+heating_type=3

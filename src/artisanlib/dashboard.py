@@ -39,7 +39,7 @@ from typing import Final, cast, TYPE_CHECKING
 if TYPE_CHECKING:
     from artisanlib.main import ApplicationWindow # pylint: disable=unused-import
 
-from PyQt6.QtWidgets import QApplication, QWidget, QComboBox, QSizePolicy, QSpacerItem
+from PyQt6.QtWidgets import QApplication, QLabel, QMenu, QPushButton, QWidget, QComboBox, QSizePolicy, QSpacerItem
 from PyQt6.QtCore import Qt, QSettings, pyqtSlot, QTimer, pyqtSignal, QSize, QUrl
 from PyQt6.QtGui import QFont, QFontDatabase, QIcon, QDesktopServices, QCursor
 
@@ -47,10 +47,11 @@ from uic import DashboardWidget # pyright: ignore[attr-defined] # pylint: disabl
 
 
 from artisanlib import __release_sponsor_url__
-from artisanlib.artizan_brand import SHOW_SPONSOR_AND_DONATION
+from artisanlib.artizan_brand import QUICK_LINKS, SHOW_SPONSOR_AND_DONATION
 from artisanlib.widgets import adjust_combobox_dropdown_width
 from artisanlib.styles import combobox_style, dashboard_style
-from artisanlib.util import (getStyleIconPath, float2floatWeightVolume, convertVolume, convertWeight, volume_units,
+from artisanlib.artizan_look import dashboard_icon_path as getStyleIconPath
+from artisanlib.util import (float2floatWeightVolume, convertVolume, convertWeight, volume_units,
     weight_units, weight_units_lower, toStringList, comma2dot, getResourcePath, open_link, toInt, abbrevString,
     rgba_colorname2argb_colorname)
 from artisanlib.styles import (tool_button_icon_style, artisan_push_button_style, tool_button_frame_style,
@@ -137,6 +138,18 @@ class Dashboard(QWidget):
             self.ui.beans_comboBox.set_get_items(self.get_coffee_items)
             self.ui.blend_comboBox.set_get_current_unit(self.get_current_unit)
             self.ui.blend_comboBox.set_get_items(self.get_blend_items)
+
+            # show the hover help also while another app, like the Terminal, is in front
+            self.aw.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
+
+            # one line below the header of the template pane that explains its purpose
+            self.profile_hint_label = QLabel(self.ui.groupBox_profile)
+            self.profile_hint_label.setFont(self.ui.batchsize_label.font())
+            self.ui.verticalLayout_4.insertWidget(1, self.profile_hint_label)
+            self.ui.groupBox_profile.setFixedHeight(122)
+
+            # let the panes grow with the window
+            self.fill_window()
 
             # set static styles
             self.ui.login_pushButton.setStyleSheet(artisan_push_button_style())
@@ -237,6 +250,8 @@ class Dashboard(QWidget):
             self.ui.sponsor_logo_toolButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
             self.ui.donate_pushButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
+            self.quick_link_buttons:list[QPushButton] = self.create_quick_links()
+
             # timers
             self.title_changed_timer = QTimer()
             self.title_changed_timer.setSingleShot(True)
@@ -256,6 +271,7 @@ class Dashboard(QWidget):
             self.ui.load_pushButton.clicked.connect(self.profile_load_clicked)
             self.ui.clear_pushButton.clicked.connect(self.profile_clear_clicked)
             self.ui.scheduler_toolButton.clicked.connect(self.open_scheduler)
+            self.ui.scheduler_frame.setVisible(plus.config.service_enabled)
             self.ui.upload_toolButton.clicked.connect(self.aw.qmc.uploadProfile)
 
             self.ui.roast_link_toolButton.clicked.connect(self.open_roast_on_platform)
@@ -283,6 +299,35 @@ class Dashboard(QWidget):
 
 ###
 
+
+    # lifts the size limits of the generated layout such that the panes fill the window.
+    # done here and not in DashboardWidget.ui to keep merging upstream layout changes simple
+    def fill_window(self) -> None:
+        max_size:Final[int] = 16777215 # QWIDGETSIZE_MAX
+        ui = self.ui
+        ui.groupBox_roast.setMaximumWidth(max_size)
+        ui.groupBox_profile.setMaximumWidth(max_size)
+        ui.beans_textEdit.setMaximumHeight(max_size)
+        for pane in (ui.groupBox_links, ui.groupBox_sponsor, ui.groupBox_donation):
+            pane.setMaximumWidth(360)
+        # left and right margins (0, 4), links column (1), gap (2), roast and template column (3)
+        links_shown:Final[bool] = bool(QUICK_LINKS) or SHOW_SPONSOR_AND_DONATION
+        for i, stretch in enumerate((0, 1 if links_shown else 0, 0, 5, 0)):
+            ui.horizontalLayout_6.setStretch(i, stretch)
+        gap = ui.horizontalLayout_6.itemAt(2)
+        gap_spacer = None if gap is None else gap.spacerItem()
+        if gap_spacer is not None and not links_shown:
+            gap_spacer.changeSize(0, 0, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
+        # top and bottom margins (0, 2), panes (1)
+        for i, stretch in enumerate((0, 1, 0)):
+            ui.verticalLayout_2.setStretch(i, stretch)
+        for i in (0, 2):
+            margin = ui.verticalLayout_2.itemAt(i)
+            spacer = None if margin is None else margin.spacerItem()
+            if spacer is not None:
+                spacer.changeSize(0, 12, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
+        # the recent templates popup takes the free space of its row
+        ui.horizontalLayout_5.setStretch(ui.horizontalLayout_5.indexOf(ui.recentFiles_comboBox), 1)
 
     def get_current_unit(self) -> int:
         try:
@@ -329,6 +374,9 @@ class Dashboard(QWidget):
         self.ui.roast_link_toolButton.setToolTip(QApplication.translate('Tooltip','Open roast on platform'))
         self.ui.scheduler_frame.setToolTip(QApplication.translate('Tooltip','Open your roast schedule'))
         self.ui.upload_frame.setToolTip(QApplication.translate('Tooltip','Upload this roast'))
+        title_edit = self.ui.title_comboBox.lineEdit()
+        if title_edit is not None:
+            title_edit.setPlaceholderText(QApplication.translate('Label', 'Name this roast'))
         self.ui.title_comboBox.setToolTip(QApplication.translate('Tooltip','Enter the roast title or set properties by choosing from a recent roast'))
         self.ui.plus_button.setToolTip(QApplication.translate('Tooltip', 'Add roast properties to list of recent roasts'))
         self.ui.minus_button.setToolTip(QApplication.translate('Tooltip', 'Remove roast properties from list of recent roasts'))
@@ -351,18 +399,20 @@ class Dashboard(QWidget):
         self.ui.compare_pushButton.setToolTip(QApplication.translate('Tooltip', 'Open roast in {}').format(QApplication.translate('Menu', 'Comparator')))
 
         # TEMPLATE
-        self.ui.profile_label.setText(QApplication.translate('Label', 'TEMPLATE'))
-        self.ui.load_pushButton.setText(QApplication.translate('Button', 'Load'))
-        self.ui.clear_pushButton.setText(QApplication.translate('Button', 'Clear'))
-        self.ui.create_pushButton.setText(QApplication.translate('Button', 'Create'))
+        self.ui.profile_label.setText(QApplication.translate('Label', 'FOLLOW A PAST ROAST'))
+        self.ui.load_pushButton.setText(QApplication.translate('Button', 'Choose Roast'))
+        self.ui.clear_pushButton.setText(QApplication.translate('Button', 'Remove'))
+        self.ui.create_pushButton.setText(QApplication.translate('Button', 'Draw My Own'))
 
-        self.ui.profile_label.setToolTip(QApplication.translate('Tooltip','Background roast template'))
-        self.ui.background_profile_label.setToolTip(QApplication.translate('Tooltip','Name of current background template'))
+        self.profile_hint_label.setText(QApplication.translate('Label', 'Shows a saved roast behind your live one so you can match it'))
+
+        self.ui.profile_label.setToolTip(QApplication.translate('Tooltip','Shows the curve of a saved roast behind your live one, so you can match it'))
+        self.ui.background_profile_label.setToolTip(QApplication.translate('Tooltip','The roast you are following'))
         self.ui.template_link_toolButton.setToolTip(QApplication.translate('Tooltip','Open template on platform'))
-        self.ui.load_pushButton.setToolTip(QApplication.translate('Tooltip','Load a profile as template into the background'))
-        self.ui.recentFiles_comboBox.setToolTip(QApplication.translate('Tooltip','Choose a recent roast and load as roast template'))
-        self.ui.clear_pushButton.setToolTip(QApplication.translate('Tooltip','Remove the loaded background roast template'))
-        self.ui.create_pushButton.setToolTip(QApplication.translate('Tooltip','Start the {} and create a background roast template').format(QApplication.translate('Menu', 'Designer')))
+        self.ui.load_pushButton.setToolTip(QApplication.translate('Tooltip','Pick a saved roast file from your computer. Its curve is shown behind your next roast so you can follow it.'))
+        self.ui.recentFiles_comboBox.setToolTip(QApplication.translate('Tooltip','Pick one of your recent roasts to follow'))
+        self.ui.clear_pushButton.setToolTip(QApplication.translate('Tooltip','Stop following this roast and take its curve off the graph. The saved file is not deleted.'))
+        self.ui.create_pushButton.setToolTip(QApplication.translate('Tooltip','Draw a roast curve by hand and follow it in your next roast'))
 
         # LINKS
         self.ui.links_label.setText(QApplication.translate('Label', 'QUICK LINKS'))
@@ -489,7 +539,7 @@ class Dashboard(QWidget):
 
                 # title
                 if init_title:
-                    self.ui.title_comboBox.init(self.aw.recentRoastsMenuList, self.aw.qmc.title) # we need to initialize the popup and lineedit
+                    self.ui.title_comboBox.init(self.aw.recentRoastsMenuList, self.shown_title(self.aw.qmc.title)) # we need to initialize the popup and lineedit
 
                 # plus/minus buttons
                 self.update_recent_roast_buttons()
@@ -538,11 +588,48 @@ class Dashboard(QWidget):
         self.aw.update_tool_icons()
         self.aw.ntb.update_tools()
 
+    # replaces the original quick links by those of QUICK_LINKS and hides the box if there are none
+    def create_quick_links(self) -> list[QPushButton]:
+        for original in (self.ui.documentation_pushButton, self.ui.forum_pushButton, self.ui.issue_pushButton, self.ui.platform_pushButton):
+            original.setVisible(False)
+        self.ui.groupBox_links.setVisible(bool(QUICK_LINKS))
+        buttons:list[QPushButton] = []
+        for i, (text, target) in enumerate(QUICK_LINKS):
+            button = QPushButton(text, self.ui.groupBox_links)
+            button.setFixedHeight(20)
+            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            button.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+            button.setIconSize(QSize(10,10))
+            button.setIcon(QIcon(getStyleIconPath('external-link-stroke-rounded.svg')))
+            button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+            if isinstance(target, str):
+                button.clicked.connect(lambda _checked=False, link=target: self.open_quick_link(link))
+            else:
+                menu = QMenu(button)
+                for entry, entry_target in target:
+                    action = menu.addAction(entry)
+                    if action is not None:
+                        action.triggered.connect(lambda _checked=False, link=entry_target: self.open_quick_link(link))
+                button.setMenu(menu)
+            self.ui.verticalLayout_9.insertWidget(i, button)
+            buttons.append(button)
+        return buttons
+
+    @staticmethod
+    def open_quick_link(target:str) -> None:
+        if target.startswith(('http://', 'https://')):
+            open_link(target)
+        else:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.realpath(os.path.join(getResourcePath(), target))))
+
     def update_release_sponsor(self, darkmode:bool) -> None:
         self.ui.groupBox_donation.setVisible(SHOW_SPONSOR_AND_DONATION)
         if not SHOW_SPONSOR_AND_DONATION:
             # keeps the height those boxes gave to the dashboard, otherwise the beans field collapses
-            self.ui.groupBox_links.setMinimumHeight(460)
+            if QUICK_LINKS:
+                self.ui.groupBox_links.setMinimumHeight(460)
+            else:
+                self.ui.groupBox_roast.setMinimumHeight(355)
         if not SHOW_SPONSOR_AND_DONATION or __release_sponsor_url__ == '': # pyright:ignore[reportUnnecessaryComparison]
             self.ui.groupBox_sponsor.setVisible(False)
         else:
@@ -604,6 +691,8 @@ class Dashboard(QWidget):
         self.ui.forum_pushButton.setStyleSheet(link_push_button_style(darkmode))
         self.ui.issue_pushButton.setStyleSheet(link_push_button_style(darkmode))
         self.ui.platform_pushButton.setStyleSheet(link_push_button_style(darkmode))
+        for button in self.quick_link_buttons:
+            button.setStyleSheet(link_push_button_style(darkmode))
         #
         self.ui.title_comboBox.setStyleSheet(combobox_style(
             darkmode,
@@ -786,6 +875,11 @@ class Dashboard(QWidget):
         except Exception as e: # pylint: disable=broad-except
             _log.exception(e)
 
+    # a roast without a name of its own is shown as empty field with a hint; its actual title remains the default one
+    @staticmethod
+    def shown_title(title:str) -> str:
+        return '' if title == QApplication.translate('Scope Title', 'Roaster Scope') else title
+
     def updateTitle(self, prev_coffee_label:str|None, prev_blend_label:str|None) -> None:
         titles_to_be_overwritten = [ '', QApplication.translate('Scope Title', 'Roaster Scope') ]
         if prev_coffee_label is not None:
@@ -800,9 +894,9 @@ class Dashboard(QWidget):
                 self.ui.title_comboBox.textEdited(self.aw.qmc.plus_coffee_label)
                 self.ui.title_comboBox.setEditText(self.aw.qmc.plus_coffee_label)
             else:
-                default_title = QApplication.translate('Scope Title', 'Roaster Scope')
-                self.ui.title_comboBox.textEdited(default_title)
-                self.ui.title_comboBox.setEditText(default_title)
+                # an empty title shows the hint, and recent_roast_enabled() sets the default title
+                self.ui.title_comboBox.textEdited('')
+                self.ui.title_comboBox.setEditText('')
 
 
     @pyqtSlot(int)
@@ -1376,7 +1470,7 @@ class Dashboard(QWidget):
 
     @pyqtSlot(str)
     def recent_roast_enabled(self, s:str) -> None:
-        self.aw.qmc.title = s
+        self.aw.qmc.title = s if s.strip() else QApplication.translate('Scope Title', 'Roaster Scope')
         self.aw.qmc.fileDirtySignal.emit()
         self.title_changed_timer.start(self.TITLE_CHANGE_ESTABLISH_PERIOD)
 
@@ -1448,6 +1542,7 @@ class Dashboard(QWidget):
     @pyqtSlot()
     def beans_edited(self) -> None:
         self.aw.qmc.beans = self.ui.beans_textEdit.toPlainText()
+        self.title_changed_timer.start(self.TITLE_CHANGE_ESTABLISH_PERIOD) # a roast without a name shows its beans
         if not self.aw.qmc.safesaveflag:
             self.beans_default = self.aw.qmc.beans
             self.aw.qmc.fileDirtySignal.emit()

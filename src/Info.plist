@@ -146,15 +146,15 @@
 	<key>LSMultipleInstancesProhibited</key>
 	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>artisan wants to access bluetooth</string>
+	<string>Skywalker Roaster Profiler wants to access bluetooth</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>Artisan wants to access bluetooth</string>
+	<string>Skywalker Roaster Profiler wants to access bluetooth</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string>GNU General Public License (GPL)</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>artisan uses the local network to connect to roasting machines and other supported devices.</string>
+	<string>Skywalker Roaster Profiler uses the local network to connect to roasting machines and other supported devices.</string>
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>

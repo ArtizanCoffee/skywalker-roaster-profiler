@@ -86,6 +86,8 @@ def start(app_window:'ApplicationWindow') -> None:
 # toggles between connected and disconnected modes. If connected and
 # not is_synced() send current data to server
 def toggle(app_window:'ApplicationWindow') -> None:
+    if not config.service_enabled:
+        return
     _log.debug('toggle()')
     config.app_window = app_window
 
@@ -139,6 +141,8 @@ def toggle(app_window:'ApplicationWindow') -> None:
 # NOTE: authentify might be called from outside the GUI thread (interactive must be False in this case!)
 @pyqtSlot()
 def connect(clear_on_failure: bool =False, interactive: bool = True) -> None:
+    if not config.service_enabled:
+        return
     config_passwd:str|None = None
     if not is_connected():
         _log.debug(

@@ -170,6 +170,8 @@ def make_authentify() -> Authentifier:
         if clear_password_cache:
             passwd_encrypted = None
             return True
+        if not config.service_enabled:
+            return False
 
         # hash on seed used to create the secrete to produce the symmetric cryptographic key
         def seed() -> None:
@@ -412,6 +414,8 @@ def sendData(
     authorized: bool = True,
     compress: bool = config.compress_posts,
 ) -> 'requests.models.Response':
+    if not config.service_enabled:
+        raise ConnectionError('service disabled')
     # don't log POST data as it might contain credentials!
     _log.debug('sendData(%s,_data_,%s,%s)', url, verb, authorized)
     jsondata = json.dumps(data, indent=None, separators=(',', ':'), ensure_ascii=False).encode('utf8')
@@ -475,6 +479,8 @@ def sendData(
 
 
 def getData(url: str, authorized: bool = True, params:dict[str,str]|None = None) -> 'requests.models.Response|None':
+    if not config.service_enabled:
+        return None
     _log.debug('getData(%s,%s,%s)', url, authorized, params)
     headers = getHeaders(authorized)
     if authorized and 'Authorization' not in headers:

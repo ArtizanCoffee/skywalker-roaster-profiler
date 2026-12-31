@@ -413,35 +413,36 @@ def updateLimitsFromResponse(response: dict[str,Any]) -> None:
 
 # Open Web Links
 
+def _link(path:str) -> str:
+    return f'{config.web_base_url}{path}' if config.service_enabled else ''
 
 def plusLink() -> str:
-    return f'{config.web_base_url}/'
+    return _link('/')
 
 def storeLink(plus_store:str) -> str:
-    return f'{config.web_base_url}/stores;id={plus_store}'
+    return _link(f'/stores;id={plus_store}')
 
 def coffeeLink(plus_coffee:str) -> str:
-    return f'{config.web_base_url}/coffees;id={plus_coffee}'
+    return _link(f'/coffees;id={plus_coffee}')
 
 def blendLink(plus_blend:str) -> str:
-    return f'{config.web_base_url}/blends;id={plus_blend}'
+    return _link(f'/blends;id={plus_blend}')
 
 def roastLink(plus_roast:str) -> str:
-    return f'{config.web_base_url}/roasts;id={plus_roast}'
+    return _link(f'/roasts;id={plus_roast}')
 
 def remindersLink() -> str:
-    return f'{config.web_base_url}/reminders'
+    return _link('/reminders')
 
 def schedulerLink() -> str:
-    return f'{config.web_base_url}/schedule'
+    return _link('/schedule')
 
 
 # HiRes plus QMessageBox icon
 
-def setPlusIcon(mbox:'QMessageBox', darkmode:bool=False) -> None:
-    basedir = os.path.join(getResourcePath(),'Icons')
-#    p = os.path.join(basedir, 'artisan-notification.svg')
-    p = os.path.join(basedir, ('plus-connected.svg' if darkmode else 'white_plus-connected.svg'))
+def setPlusIcon(mbox:'QMessageBox', darkmode:bool=False) -> None: # pylint: disable=unused-argument # noqa: ARG001
+    # the brand icon looks the same in light and dark mode
+    p = os.path.join(getResourcePath(), 'Icons', 'artizan-icon.png')
     app_style:QStyle|None = QApplication.style()
     if app_style is not None:
         icon_size = app_style.pixelMetric(QStyle.PixelMetric.PM_MessageBoxIconSize)

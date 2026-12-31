@@ -43,11 +43,11 @@ from PyQt6.QtWidgets import (QApplication, QWidget, QDialog, QMessageBox, QDialo
             QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QLayout, QTableWidget, QHeaderView, QPushButton, QSpinBox, QCheckBox)
 from PyQt6.QtGui import QKeySequence, QAction, QIntValidator, QTextCharFormat, QTextCursor, QColor, QIcon, QPalette
 
-from artisanlib import __version__, __build__, __revision__
-from artisanlib.artizan_brand import ABOUT_NOTICE, BRAND_NAME, CREAM, brand_logo_svg
+from artisanlib import __build__, __revision__
+from artisanlib.artizan_look import style_dialog
+from artisanlib.artizan_brand import ABOUT_NOTICE, APP_VERSION, BRAND_NAME, CREAM, VIEWER_NAME, brand_logo_svg, style_message_box
 from artisanlib.widgets import MyQComboBox, ClickableQLineEdit, ArtisanTextEdit, ArtisanMinorPushButton, MyQSpinBox, MyQDoubleSpinBox
-from artisanlib.util import (comma2dot, float2float, float2floatWeightVolume, convertWeight, weight_units, getStyleIconPath,
-        application_viewer_name, appFrozen)
+from artisanlib.util import (comma2dot, float2float, float2floatWeightVolume, convertWeight, weight_units, getStyleIconPath, appFrozen)
 from artisanlib.styles import horizontal_header_style, vertical_header_style, line_edit_style, spin_box_style, table_style, artisan_dialog_button_style
 
 
@@ -79,6 +79,8 @@ class ArtisanDialog(QDialog):
 #        windowFlags |= Qt.WindowType.WindowSystemMenuHint  # Adds a window system menu, and possibly a close button
 #            windowFlags |= Qt.WindowType.WindowMinMaxButtonsHint  # add min/max combo
 #            self.setWindowFlags(windowFlags)
+
+        style_dialog(self, self.aw.app.darkmode)
 
         # configure standard dialog buttons
         self.dialogbuttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, Qt.Orientation.Horizontal)
@@ -264,7 +266,7 @@ class HelpDlg(ArtisanDialog):
 
         # Build the dialog layout
         homeLabel = QLabel()
-        homeLabel.setText(f"{QApplication.translate('Label', 'For more details visit')} <a href='https://docs.artisan.tools/'>artisan-scope.org/docs/</a>")
+        homeLabel.setText(f"{QApplication.translate('Label', 'For more details visit')} <a href='https://docs.artisan.tools/'>docs.artisan.tools</a>")
         homeLabel.setOpenExternalLinks(True)
         buttonLayout = QHBoxLayout()
         buttonLayout.addWidget(homeLabel)
@@ -647,6 +649,7 @@ def artisan_confirmation_dialog(parent:QWidget, aw:'ApplicationWindow', title:st
         mbox.setInformativeText(text)
         from plus.util import setPlusIcon
         setPlusIcon(mbox, aw.app.darkmode)
+        style_message_box(mbox, aw.app.darkmode)
         mbox.setStandardButtons(QMessageBox.StandardButton.Ok if info else QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
         # apply translations
         okButton = mbox.button(QMessageBox.StandardButton.Ok)
@@ -815,6 +818,7 @@ def artisan_confirm_save_dialog(parent:QWidget, aw:'ApplicationWindow', title:st
         mbox.setInformativeText(text)
         from plus.util import setPlusIcon
         setPlusIcon(mbox, aw.app.darkmode)
+        style_message_box(mbox, aw.app.darkmode)
         mbox.setStandardButtons(QMessageBox.StandardButton.Discard|QMessageBox.StandardButton.Save|QMessageBox.StandardButton.Cancel
             if allow_discard else QMessageBox.StandardButton.Save|QMessageBox.StandardButton.Cancel)
         # apply translations
@@ -970,6 +974,7 @@ def artisan_yes_no_cancel_dialog(parent:QWidget, aw:'ApplicationWindow', title:s
         mbox.setInformativeText(text)
         from plus.util import setPlusIcon
         setPlusIcon(mbox, aw.app.darkmode)
+        style_message_box(mbox, aw.app.darkmode)
         mbox.setStandardButtons(QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No|QMessageBox.StandardButton.Cancel)
         # apply translations
         yesButton = mbox.button(QMessageBox.StandardButton.Yes)
@@ -1525,7 +1530,7 @@ class RoundedArtisanDialog(ArtisanDialog):
                 color: white;
                 outline: none;
                 border: 1px solid white;
-                border-radius: 12px;
+                border-radius: 4px;
                 padding: 3px 16px;
                 font-size: 13px;
                 min-width: 60px;
@@ -1584,8 +1589,8 @@ def about_dialog(parent:QWidget, aw:'ApplicationWindow') -> None:
     name_label = QLabel(BRAND_NAME)
     name_label.setStyleSheet('QLabel { color: #ffffff; font-size: 18px; font-weight: bold; }')
 
-    version = f'v{__version__} {(__build__ if __build__ != '0' else '')}{(f' ({__revision__})' if __revision__ != '' else '')}' # type:ignore[reportUnnecessaryComparison, unused-ignore]
-    version_label = QLabel(f'{application_viewer_name} version' if aw.app.artisanviewerMode else version)
+    version = f'v{APP_VERSION} {(__build__ if __build__ != '0' else '')}{(f' ({__revision__})' if __revision__ != '' else '')}' # type:ignore[reportUnnecessaryComparison, unused-ignore]
+    version_label = QLabel(f'{VIEWER_NAME} version' if aw.app.artisanviewerMode else version)
     version_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
     version_label.setStyleSheet('QLabel { color: #ffffff; font-size: 16px; }')
 

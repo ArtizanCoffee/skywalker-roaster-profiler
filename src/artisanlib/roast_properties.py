@@ -48,6 +48,7 @@ from artisanlib.main import UI_MODE
 from artisanlib.util import (deltaLabelUTF8, stringfromseconds,stringtoseconds, toInt, toFloat, abbrevString,
         scaleFloat2String, comma2dot, weight_units, render_weight, weight_units_lower, volume_units, float2floatWeightVolume, float2float,
         convertWeight, convertVolume, float2str, getStyleIconPath)
+from artisanlib.artizan_brand import is_unnamed
 from artisanlib.dialogs import ArtisanDialog, ArtisanResizeablDialog, tareDlg
 from artisanlib.widgets import (MyQComboBox, ClickableQLabel, ClickableTextEdit, MyTableWidgetItemNumber,
     ArtisanPlainTextEdit, RoastsComboBox, ArtisanMinorPushButton, ArtisanQTabWidget, StockComboBox)
@@ -836,7 +837,10 @@ class editGraphDlg(ArtisanResizeablDialog):
         titlelabel = QLabel('<b>' + QApplication.translate('Label', 'Title') + '</b>')
         self.titleedit = RoastsComboBox(self)
         self.titleedit.setToolTip(QApplication.translate('Tooltip','Enter the roast title or set properties by choosing from a recent roast'))
-        self.titleedit.init(self.aw.recentRoastsMenuList, self.aw.qmc.title) # we need to initialize the popup and lineedit
+        self.titleedit.init(self.aw.recentRoastsMenuList, '' if is_unnamed(self.aw.qmc.title) else self.aw.qmc.title) # we need to initialize the popup and lineedit
+        title_edit = self.titleedit.lineEdit()
+        if title_edit is not None:
+            title_edit.setPlaceholderText(QApplication.translate('Label', 'Name this roast'))
         self.titleedit.setMinimumWidth(100)
         self.titleedit.setSizePolicy(QSizePolicy.Policy.MinimumExpanding,QSizePolicy.Policy.Fixed)
         self.titleedit.activated.connect(self.recentRoastActivated)
@@ -2270,9 +2274,8 @@ class editGraphDlg(ArtisanResizeablDialog):
                 self.titleedit.textEdited(self.plus_coffee_selected_label)
                 self.titleedit.setEditText(self.plus_coffee_selected_label)
             else:
-                default_title = QApplication.translate('Scope Title', 'Roaster Scope')
-                self.titleedit.textEdited(default_title)
-                self.titleedit.setEditText(default_title)
+                self.titleedit.textEdited('')
+                self.titleedit.setEditText('')
 
     def updateBlendLines(self, blend:plus.stock.BlendStructure) -> None:
         if self.weightinedit.text() != '':
@@ -2650,7 +2653,7 @@ class editGraphDlg(ArtisanResizeablDialog):
             title = ' '.join(self.titleedit.currentText().split())
             weightIn = float(comma2dot(self.weightinedit.text()))
             # add new recent roast entry only if title is not default, beans is not empty and weight-in is not 0
-            if title != QApplication.translate('Scope Title', 'Roaster Scope') and weightIn != 0:
+            if not is_unnamed(title) and weightIn != 0:
                 beans = self.beansedit.toPlainText()
                 weightUnit = self.unitsComboBox.currentText()
                 if weightUnit == 'kg':
@@ -5683,7 +5686,8 @@ class editGraphDlg(ArtisanResizeablDialog):
             self.aw.orderEvents()
             redraw = True
         # Update Title
-        self.aw.qmc.title = ' '.join(self.titleedit.currentText().split())
+        title = ' '.join(self.titleedit.currentText().split())
+        self.aw.qmc.title = QApplication.translate('Scope Title', 'Roaster Scope') if is_unnamed(title) else title
         self.aw.qmc.title_show_always = self.titleShowAlwaysFlag.isChecked()
         self.aw.container1_idx = self.tareComboBox.currentIndex() - 3
 
@@ -5906,7 +5910,7 @@ class editGraphDlg(ArtisanResizeablDialog):
             (self.aw.qmc.specialeventsvalue != self.org_specialeventsvalue) or
             (self.aw.qmc.timeindex != self.org_timeindex)):
             redraw = True
-        elif (self.org_title != self.aw.qmc.title) or self.org_title_show_always != self.aw.qmc.title_show_always:
+        elif (self.org_title != self.aw.qmc.title) or self.org_beans != self.aw.qmc.beans or self.org_title_show_always != self.aw.qmc.title_show_always:
             # if title changed we at least update that one
             if self.aw.qmc.flagstart and not self.aw.qmc.title_show_always:
                 self.aw.qmc.setProfileTitle('')

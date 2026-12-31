@@ -24,11 +24,15 @@
 
 import os
 import functools
+from typing import Final
 from pathlib import Path
 from artisanlib.util import createGradient, getResourcePath
 
 
 # button styles
+
+# corners of all buttons: small, such that buttons look flat and modern (0 for sharp corners)
+BUTTON_RADIUS: Final[int] = 4
 
 
 # dialog buttons style
@@ -54,7 +58,7 @@ def artisan_dialog_button_style(is_dark_mode:bool, accent_name:str, accent_hover
                 background-color: {bg_color};
                 outline: none;
                 border: 1px solid {border_color};
-                border-radius: 12px;
+                border-radius: {BUTTON_RADIUS}px;
                 padding: 3px 16px;
                 font-size: 13px;
                 color: {text_color};
@@ -94,14 +98,14 @@ def artisan_push_button_style(dark:bool=False) -> str:
             background-color: #3F6B60;
             color: #FFFFFF;
             border: 0px solid;
-            border-radius: 14px;
+            border-radius: {BUTTON_RADIUS}px;
             padding: 6px 10px;
         }}
         QPushButton#plus_button {{
-            border-radius: 13px;
+            border-radius: {BUTTON_RADIUS}px;
         }}
         QPushButton#minus_button {{
-            border-radius: 13px;
+            border-radius: {BUTTON_RADIUS}px;
         }}
         QPushButton:hover {{
             background-color: #4F7F73;
@@ -122,7 +126,7 @@ def artisan_minor_push_button_style(dark:bool=False, large:bool=False) -> str:
             background-color: {'#52525250' if dark else '#9C8E73'};
             color: {'#DEDEDE' if dark else '#FFFFFF'};
             border: {'1px solid #4A4A4A' if dark else '1px solid #9C8E73'};
-            border-radius: {'14px' if large else '12px'};
+            border-radius: {BUTTON_RADIUS}px;
             height: {'18px' if large else '14px'};
             padding: {'3px' if dark else '4px'} 10px;
         }}
@@ -146,7 +150,7 @@ def link_push_button_style(dark:bool=False) -> str:
             background-color: {'#52525250' if dark else '#9C8E73'};
             color: {'#DEDEDE' if dark else '#FFFFFF'};
             border: 0px solid;
-            border-radius: 10px;
+            border-radius: {BUTTON_RADIUS}px;
             padding: 4px 0px;
             max-height: 10px;
             text-align: left;
@@ -201,7 +205,7 @@ def artisan_event_button_style(min_width:int, min_height:int, padding:int, defau
         font-weight: bold;
         padding: {padding}px;
         border-style:solid;
-        border-radius:4;
+        border-radius:{BUTTON_RADIUS}px;
         border-color:grey;
         border-width:0;
         color: white;
@@ -209,7 +213,7 @@ def artisan_event_button_style(min_width:int, min_height:int, padding:int, defau
 
     EventPushButton[Selected=true] {{
         font-size: {selected_font_size}px;
-        background-color: {createGradient('#B0762B')};
+        background-color: #B0762B;
     }}
     EventPushButton[Selected=true]:flat {{
         color: darkgrey;
@@ -225,11 +229,11 @@ def artisan_event_button_style(min_width:int, min_height:int, padding:int, defau
     }}
     EventPushButton[Selected=true]:!flat:pressed {{
         color: white;
-        background-color: {createGradient('#7D4F12')};
+        background-color: #7D4F12;
     }}
     EventPushButton[Selected=true]:!pressed:hover {{
         color: white;
-        background-color: {createGradient('#976018')};
+        background-color: #976018;
     }}
 
     MajorEventPushButton[Selected=false]:flat {{
@@ -246,10 +250,10 @@ def artisan_event_button_style(min_width:int, min_height:int, padding:int, defau
     }}
     MajorEventPushButton[Selected=false]:!flat:pressed {{
         color: #EEEEEE;
-        background-color: {createGradient('#0A2C26')};
+        background-color: #0A2C26;
     }}
     MajorEventPushButton[Selected=false]:!pressed:hover {{
-        background-color: {createGradient('#1D5A4F')};
+        background-color: #1D5A4F;
     }}
 
     MinorEventPushButton[Selected=false]:flat {{
@@ -266,17 +270,17 @@ def artisan_event_button_style(min_width:int, min_height:int, padding:int, defau
     }}
     MinorEventPushButton[Selected=false]:!flat:pressed {{
         color: #EEEEEE;
-        background-color: {createGradient('#0F3E36')};
+        background-color: #0F3E36;
     }}
     MinorEventPushButton[Selected=false]:!pressed:hover {{
-        background-color: {createGradient('#4F7F73')};
+        background-color: #4F7F73;
     }}
 
     AuxEventPushButton[Selected=false]:pressed {{
-        background-color: {createGradient('#757575')};
+        background-color: #757575;
     }}
     AuxEventPushButton[Selected=false]:!pressed:hover {{
-        background-color: {createGradient('#9e9e9e')};
+        background-color: #9e9e9e;
     }}
 """
 
@@ -381,15 +385,15 @@ def artisan_sv_plus_push_button_style(min_width:int, font_size:int, border_radiu
         font-size: {font_size}px;
         font-weight: bold;
         color:white;
-        background-color: {createGradient('#B0762B')};
+        background-color: #B0762B;
     }}
     QPushButton:pressed {{
         color: #EEEEEE;
-        background-color: {createGradient('#B0762B')};
+        background-color: #B0762B;
     }}
     QPushButton:hover:!pressed {{
         color: white;
-        background-color: {createGradient('#C4914D')};
+        background-color: #C4914D;
     }}
 """
 
@@ -405,15 +409,15 @@ def artisan_sv_minus_push_button_style(min_width:int, font_size:int, border_radi
         font-size: {font_size}px;
         font-weight: bold;
         color: white;
-        background-color: {createGradient('#5C8A7E')};
+        background-color: #5C8A7E;
     }}
     QPushButton:pressed {{
         color:#EEEEEE;
-        background-color: {createGradient('#4F7F73')};
+        background-color: #4F7F73;
     }}
     QPushButton:hover:!pressed {{
         color:white;
-        background-color: {createGradient('#7FA79C')};
+        background-color: #7FA79C;
     }}
 """
 
@@ -1038,7 +1042,7 @@ def tool_button_frame_style(dark:bool) -> str:
             border-width: 1px;
             border-style: solid;
             border-color: {'rgb(65, 65, 65)' if dark else '#BBBBBB'};
-            border-radius: 15px;
+            border-radius: {BUTTON_RADIUS}px;
             background-color: {'#AA606060' if dark else '#F3F3F3'};
         }}
         QFrame:hover {{
@@ -1102,3 +1106,8 @@ def dashboard_style(dark:bool, group_border_class:bool, canvas_color:str) -> str
         background-color: {('rgba(50, 50, 50, 98%)' if group_border_class else 'transparent') if dark else 'rgb(245, 245, 245)'};
     }}
 """
+
+
+# the look of this version, see artizan_look.py
+from artisanlib.artizan_look import replace_styles # noqa: E402 # pylint: disable=wrong-import-position
+replace_styles(globals())

@@ -213,13 +213,13 @@ from artisanlib.util import (appFrozen, uchr, decodeLocal, decodeLocalStrict, en
         convertRoR, convertRoRstrict, convertTemp, path2url, toInt, toString, toList, toFloat,
         toBool, toStringList, removeAll, application_name, application_viewer_name, application_organization_name,
         application_organization_domain, application_desktop_file_name, getDataDirectory, getDocumentsDirectory, getAppPath, getResourcePath, debugLogLevelToggle,
-        debugLogLevelActive, setDebugLogLevel, createGradient, natsort, setDeviceDebugLogLevel,
+        debugLogLevelActive, setDebugLogLevel, natsort, setDeviceDebugLogLevel,
         comma2dot, is_proper_temp, weight_units, weight_units_lower, volume_units, float2float, float2str,
         convertWeight, convertVolume, rgba_colorname2argb_colorname, render_weight, serialize, deserialize, csv_load, exportProfile2CSV, findTPint,
         eventtime2string, toDim, signature_message, rec_int_to_float, smooth_list, getStyleIconPath, color_delta_e)
 from artisanlib.device_registry import DEVICE_ID_MIN, DEVICE_ID_MAX, DEVICE_ID_NONE, DEVICE_ID_VIRTUAL, get_device_name
 from artisanlib.qtsingleapplication import QtSingleApplication
-from artisanlib.styles import toolbar_style, tool_button_icon_style, combobox_style
+from artisanlib.styles import BUTTON_RADIUS, toolbar_style, tool_button_icon_style, combobox_style
 
 
 
@@ -567,13 +567,17 @@ else:
 if qsettings.contains('scale_factor'):
     os.environ['QT_SCALE_FACTOR'] = f"{float(qsettings.value('scale_factor')):.2f}"
 
+QApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts) # needed by the browser of artizan_browser.py, has to be set first
 app = Artisan(app_args)
 app.setApplicationName(application_name)                                #needed by QSettings() to store windows geometry in operating system
 app.setOrganizationName(application_organization_name)                  #needed by QSettings() to store windows geometry in operating system
 app.setOrganizationDomain(application_organization_domain)              #needed by QSettings() to store windows geometry in operating system
 
 # Skywalker Roaster Profiler branding
-from artisanlib.artizan_brand import BRAND_NAME, BrandSplashScreen, apply_brand_palette, apply_brand_theme_once, brand_icon
+from artisanlib.artizan_brand import APP_VERSION, BRAND_NAME, ORIGINAL_ACCOUNTS, VIEWER_NAME, VISIBLE_MACHINES, BrandSplashScreen, BrandTranslator, apply_brand_palette, apply_brand_theme_once, brand_icon, is_unnamed, roast_name, style_message_box, update_status
+from artisanlib.artizan_sidebar import add_sidebar, update_account
+from artisanlib.artizan_themes import picked_color, readable_color
+from artisanlib.artizan_look import NEW_LOOK, MainButton, apply_look, extra_event_button_style, graph_fonts, style_tools
 app.setWindowIcon(brand_icon()) # on macOS also the icon in the Dock
 apply_brand_palette(app, app.darkmode)
 if app.style_hints is not None:
@@ -702,6 +706,7 @@ import plus.register
 import plus.notifications
 import plus.blend
 import plus.stock
+plus.config.service_enabled = ORIGINAL_ACCOUNTS
 
 
 
@@ -803,6 +808,7 @@ class VMToolbar(NavigationToolbar): # pylint: disable=abstract-method
             self.edit_curve_parameters_action.triggered.connect(self.my_edit_parameters)
             self.edit_curve_parameters_action.setToolTip(QApplication.translate('Tooltip', 'Line styles'))
             self.insertAction(self.actions()[-1], self.edit_curve_parameters_action)
+            style_tools(self)
 
     def remove_toolbar_lines_configuration(self) -> None:
         if len(self.actions()) > 0 and self.edit_curve_parameters_action is not None: # pyright:ignore[reportUnknownArgumentType]
@@ -2714,7 +2720,7 @@ class ApplicationWindow(QMainWindow):
         # HELP menu
 
         if self.app.artisanviewerMode:
-            self.helpAboutAction = QAction(QApplication.translate('MAC_APPLICATION_MENU', 'About {0}').format(application_viewer_name), self)
+            self.helpAboutAction = QAction(QApplication.translate('MAC_APPLICATION_MENU', 'About {0}').format(VIEWER_NAME), self)
         else:
             self.helpAboutAction = QAction(QApplication.translate('MAC_APPLICATION_MENU', 'About {0}').format(BRAND_NAME), self)
         self.helpAboutAction.setMenuRole(QAction.MenuRole.AboutRole)
@@ -2826,7 +2832,7 @@ class ApplicationWindow(QMainWindow):
         # set a few broad style parameters
 
         self.main_button_min_height:int = (34 if platform.system() == 'Linux' else (48 if platform.system() == 'Windows' else 42))
-        self.button_border_radius:int = (17 if platform.system() == 'Linux' else (24 if platform.system() == 'Windows' else 21))
+        self.button_border_radius:int = BUTTON_RADIUS
         self.button_font_size_pt:int = 13
 
 
@@ -2874,7 +2880,7 @@ class ApplicationWindow(QMainWindow):
 
         #create ON/OFF buttons
 
-        self.buttonONOFF = QPushButton(QApplication.translate('Button', 'ON'))
+        self.buttonONOFF = MainButton('ON', QApplication.translate('Button', 'ON'))
         self.buttonONOFF.setToolTip(QApplication.translate('Tooltip', 'Start monitoring'))
         self.buttonONOFF.setStyleSheet(push_button_style(bool(self.simulator), 'OFF',
             min_height=self.main_button_min_height,
@@ -2886,7 +2892,7 @@ class ApplicationWindow(QMainWindow):
             self.buttonONOFF.setVisible(False)
 
         #create START/STOP buttons
-        self.buttonSTARTSTOP = QPushButton(QApplication.translate('Button', 'START'))
+        self.buttonSTARTSTOP = MainButton('START', QApplication.translate('Button', 'START'))
         self.buttonSTARTSTOP.setToolTip(QApplication.translate('Tooltip', 'Start recording'))
         self.buttonSTARTSTOP.setStyleSheet(push_button_style(bool(self.simulator), 'STOP',
             min_height=self.main_button_min_height,
@@ -2898,7 +2904,7 @@ class ApplicationWindow(QMainWindow):
             self.buttonSTARTSTOP.setVisible(False)
 
         #create RESET button
-        self.buttonRESET = QPushButton(QApplication.translate('Button', 'RESET'))
+        self.buttonRESET = MainButton('RESET', QApplication.translate('Button', 'RESET'))
         self.buttonRESET.setToolTip(QApplication.translate('Tooltip', 'Reset'))
         self.buttonRESET.setStyleSheet(push_button_style(bool(self.simulator), 'RESET',
             min_height=self.main_button_min_height,
@@ -2908,7 +2914,7 @@ class ApplicationWindow(QMainWindow):
         self.buttonRESET.clicked.connect(self.qmc.resetButtonAction)
 
         #create PID control button
-        self.buttonCONTROL = QPushButton(QApplication.translate('Button', 'CONTROL'))
+        self.buttonCONTROL = MainButton('CONTROL', QApplication.translate('Button', 'CONTROL'))
         self.buttonCONTROL.setStyleSheet(push_button_style(bool(self.simulator), 'PID',
             min_height=self.main_button_min_height,
             min_width=self.main_button_min_width,
@@ -3001,7 +3007,7 @@ class ApplicationWindow(QMainWindow):
             button.setStyleSheet(sv_plus_style)
             button.setMinimumWidth(90)
 #            button.setMinimumHeight(self.standard_button_height)
-            button.setMinimumHeight(self.button_border_radius * 2)
+            button.setMinimumHeight(self.main_button_min_height)
             button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         sv_minus_style = artisan_sv_minus_push_button_style(
@@ -3013,7 +3019,7 @@ class ApplicationWindow(QMainWindow):
             button.setStyleSheet(sv_minus_style)
             button.setMinimumWidth(90)
 #            button.setMinimumHeight(self.standard_button_height)
-            button.setMinimumHeight(self.button_border_radius * 2)
+            button.setMinimumHeight(self.main_button_min_height)
             button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         #HUD button (button_18 was removed)
@@ -3480,7 +3486,7 @@ class ApplicationWindow(QMainWindow):
         # TP
         self.TPlabel: QLabel = QLabel()
         self.TPlabel.setText(self.label_fmt.format(QApplication.translate('Label', 'TP')))
-        self.TPlcd = QLCDNumber()
+        self.TPlcd = MyQLCDNumber()
         self.TPlcd.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.TPlcd.customContextMenuRequested.connect(self.PhaseslcdClicked)
         self.TPlcd.display('--:--')
@@ -3498,7 +3504,7 @@ class ApplicationWindow(QMainWindow):
         # DRY
         self.DRYlabel: QLabel = QLabel()
         self.DRYlabel.setText(self.label_fmt.format(QApplication.translate('Label', 'DRY')))
-        self.DRYlcd = QLCDNumber()
+        self.DRYlcd = MyQLCDNumber()
         self.DRYlcd.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.DRYlcd.customContextMenuRequested.connect(self.PhaseslcdClicked)
         self.DRYlcd.display('--:--')
@@ -3516,7 +3522,7 @@ class ApplicationWindow(QMainWindow):
         # FCs
         self.FCslabel: QLabel = QLabel()
         self.FCslabel.setText(self.label_fmt.format(QApplication.translate('Label', 'FCs')))
-        self.FCslcd = QLCDNumber()
+        self.FCslcd = MyQLCDNumber()
         self.FCslcd.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.FCslcd.customContextMenuRequested.connect(self.PhaseslcdClicked)
         self.FCslcd.display('--:--')
@@ -3525,7 +3531,7 @@ class ApplicationWindow(QMainWindow):
         # AUC LCD
         self.AUClabel: QLabel = QLabel()
         self.AUClabel.setText(self.label_fmt.format(QApplication.translate('Label', 'AUC')))
-        self.AUClcd = QLCDNumber()
+        self.AUClcd = MyQLCDNumber()
         self.AUClcd.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.AUClcd.customContextMenuRequested.connect(self.AUClcdClicked)
         self.AUClcd.display('--')
@@ -4009,6 +4015,9 @@ class ApplicationWindow(QMainWindow):
         if cw is not None:
             cw.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
+        add_sidebar(self)
+        apply_look(self)
+
 #        self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
 
 
@@ -4154,6 +4163,7 @@ class ApplicationWindow(QMainWindow):
             view_menu.addAction(self.slidersAction)
         view_menu.addSeparator()
         view_menu.addAction(self.scheduleAction)
+        self.scheduleAction.setVisible(plus.config.service_enabled) # the schedule comes from the service
         if self.app.artisanviewerMode:
             self.scheduleAction.setEnabled(False) # no scheduler in ArtisanViewer mode
         view_menu.addSeparator()
@@ -4632,14 +4642,14 @@ class ApplicationWindow(QMainWindow):
             # only if some data is given to have a visible clue
             self.extraCurveVisibility1[i] = not self.extraCurveVisibility1[i]
         self.qmc.redraw_keep_view(recomputeAllDeltas=False)
-        self.setLabelColor(self.extraLCDlabel1[i], self.qmc.extradevicecolor1[i], self.extraCurveVisibility1[i])
+        self.setLabelColor(self.extraLCDlabel1[i], readable_color(self.qmc.extradevicecolor1[i], self.qmc.palette['canvas']), self.extraCurveVisibility1[i])
 
     def toggleExtraCurve2number(self, i:int) -> None:
         if len(self.qmc.extratemp2[i])>5:
             # only if some data is given to have a visible clue
             self.extraCurveVisibility2[i] = not self.extraCurveVisibility2[i]
         self.qmc.redraw_keep_view(recomputeAllDeltas=False)
-        self.setLabelColor(self.extraLCDlabel2[i], self.qmc.extradevicecolor2[i], self.extraCurveVisibility2[i])
+        self.setLabelColor(self.extraLCDlabel2[i], readable_color(self.qmc.extradevicecolor2[i], self.qmc.palette['canvas']), self.extraCurveVisibility2[i])
 
     def updateLabelColors(self) -> None:
         # set label colors according to curve visibility (after settings load)
@@ -4753,7 +4763,7 @@ class ApplicationWindow(QMainWindow):
 
     def updateWindowTitle(self) -> None:
         try:
-            appTitle = f'{BRAND_NAME}{(' Viewer' if self.app.artisanviewerMode else '')} {__version__}'
+            appTitle = f'{BRAND_NAME}{(' Viewer' if self.app.artisanviewerMode else '')} {APP_VERSION}'
             dirtySign = '* ' if self.qmc.safesaveflag else ''
             if self.simulator is not None and self.simulatorpath:
                 # simulator running
@@ -5138,6 +5148,7 @@ class ApplicationWindow(QMainWindow):
                     else:
                         a.setEnabled(True)
                         a.setIcon(ntb._icon(subscription_icon)) # pylint: disable=protected-access
+            update_account(self, ntb)
         except Exception as e: # pylint: disable=broad-except
             _log.exception(e)
             _, _, exc_tb = sys.exc_info()
@@ -5491,7 +5502,8 @@ class ApplicationWindow(QMainWindow):
         self.settooltip()
 
     def populateListMenu(self, resourceName:str, ext:str, triggered:Callable[[bool], None], menu:QMenu, addMenu:bool = True,
-                forceSubmenu:bool = False) -> None:
+                forceSubmenu:bool = False, only:tuple[str, ...]|None = None) -> None:
+        # if only is given, just the files in folders with one of those names are listed
         one_added:bool = False
         res:dict[str, list[tuple[str, str]]] = {}
         for root,dirs,files in os.walk(os.path.join(getResourcePath(),resourceName)):
@@ -5502,7 +5514,7 @@ class ApplicationWindow(QMainWindow):
                     d = os.path.split(root)[-1]
                     p = os.path.join(root,fl)
                     f = fl.replace(ext,'').replace('_',' ')
-                    if len(d) > 0:
+                    if len(d) > 0 and (only is None or d in only):
                         if d not in res:
                             res[d] = []
                         res[d].append((f,p))
@@ -5511,10 +5523,10 @@ class ApplicationWindow(QMainWindow):
         for k in keys:
             if len(res[k]) > 1:
                 if len(keys) == 1 and not forceSubmenu:
-                    for e in res[k]:
+                    for e in sorted(res[k],key=lambda x: natsort(x[0])):
                         a = QAction(self)
                         a.triggered.connect(triggered)
-                        a.setData((e[1],k,k))
+                        a.setData((e[1],'',k)) # the entry text already contains the folder name
                         if k == resourceName:
                             menu_title = e[0] # + "..."
                         else:
@@ -5556,7 +5568,7 @@ class ApplicationWindow(QMainWindow):
             self.ConfMenu.addMenu(menu)
 
     def populateMachineMenu(self) -> None:
-        self.populateListMenu('Machines','.aset',self.openMachineSettings,self.machineMenu, addMenu=False)
+        self.populateListMenu('Machines','.aset',self.openMachineSettings,self.machineMenu, addMenu=False, only=VISIBLE_MACHINES)
 
     @pyqtSlot(bool)
     def openMachineSettings(self, _checked:bool = False) -> None:
@@ -5953,8 +5965,13 @@ class ApplicationWindow(QMainWindow):
 
     def populateThemeMenu(self) -> None:
         self.themeMenu.clear()
-        self.populateListMenu('Themes','.athm',self.openThemeSettings,self.themeMenu, False, True)
-        submenu = self.themeMenu.addMenu('User')
+        chooseThemeAction = QAction(QApplication.translate('Menu', 'Choose or Create Theme...'), self.themeMenu)
+        chooseThemeAction.triggered.connect(self.chooseTheme)
+        chooseThemeAction.setMenuRole(QAction.MenuRole.NoRole) # avoid specific handling of settings menu
+        self.themeMenu.addAction(chooseThemeAction)
+        self.themeMenu.addSeparator()
+        from artisanlib.artizan_themes import fill_theme_menu
+        submenu = fill_theme_menu(self, self.themeMenu)
         if submenu is not None:
             for i in range(self.MaxRecentFiles):
                 submenu.addAction(self.recentThemeActs[i])
@@ -5970,6 +5987,11 @@ class ApplicationWindow(QMainWindow):
             submenu.addSeparator()
             submenu.addAction(self.loadThemeAction)
             submenu.addAction(self.saveAsThemeAction)
+
+    @pyqtSlot(bool)
+    def chooseTheme(self, _checked:bool = False) -> None:
+        from artisanlib.artizan_themes import show_theme_dialog
+        show_theme_dialog(self)
 
     @pyqtSlot(bool)
     def openThemeSettings(self, _checked:bool = False) -> None:
@@ -7624,10 +7646,10 @@ class ApplicationWindow(QMainWindow):
                     elif self.locale_str == 'zh_TW':
                         mpl.rcParams['font.family'] = ['Heiti TC', 'Arial Unicode MS', 'DejaVu Sans', 'sans-serif']
                     else:
-                        mpl.rcParams['font.family'] = ['Arial Unicode MS', 'DejaVu Sans', 'sans-serif']
+                        mpl.rcParams['font.family'] = graph_fonts(['Arial Unicode MS', 'DejaVu Sans', 'sans-serif'])
                     self.mpl_fontproperties = FontProperties()
                 elif platform.system() == 'Linux':
-                    mpl.rcParams['font.family'] = ['DejaVu Sans','DejaVu Sans Mono', 'sans-serif'] # default; works for Greek
+                    mpl.rcParams['font.family'] = graph_fonts(['DejaVu Sans','DejaVu Sans Mono', 'sans-serif']) # default; works for Greek
                     if self.locale_str == 'ar':
                         mpl.rcParams['font.family'] = ['Noto Sans Arabic', 'DejaVu Sans','DejaVu Sans Mono','Times New Roman', 'sans-serif']
                     elif self.locale_str == 'he':
@@ -7642,7 +7664,7 @@ class ApplicationWindow(QMainWindow):
                         mpl.rcParams['font.family'] = ['Noto Sans TC', 'Noto Sans CJK TC', 'Noto Sans CJK JP', 'Source Han Sans CN', 'NanumGothic', 'DejaVu Sans', 'DejaVu Sans Mono', 'sans-serif']
                     self.mpl_fontproperties = FontProperties()
                 else: # Windows:
-                    mpl.rcParams['font.family'] = ['Microsoft Sans Serif', 'DejaVu Sans', 'Arial', 'sans-serif'] # works for Greek and Arabic
+                    mpl.rcParams['font.family'] = graph_fonts(['Microsoft Sans Serif', 'DejaVu Sans', 'Arial', 'sans-serif']) # works for Greek and Arabic
                     self.mpl_fontproperties = FontProperties()
                     # OUTDATED: for asian languages on Windows we have to set the parameters directly to *.ttc fonts (mpl supports only *.ttf)
                     if self.locale_str == 'ja':
@@ -8689,6 +8711,7 @@ class ApplicationWindow(QMainWindow):
         if strong:
             shadow.setColor(QColor(0, 0, 0, 80))
         shadow.setOffset(0,0.9)
+        shadow.setEnabled(strong) # flat buttons without shadow
         return shadow
 
     # c is a hex color string in MPL format (cf. util:argb_colorname2rgba_colorname)
@@ -8716,6 +8739,12 @@ class ApplicationWindow(QMainWindow):
             finally:
                 if self.qmc.seriallogsemaphore.available() < 1:
                     self.qmc.seriallogsemaphore.release(1)
+
+    # keeps the main window hidden until the splash screen is done. A full screen window would otherwise show on loading the settings
+    @override
+    def setVisible(self, visible:bool) -> None:
+        if not (visible and splash.loading):
+            super().setVisible(visible)
 
     # NOTE: this resizesEvent triggers a redraw timer action while not sampling if a profile is loaded, the statssummary is shown and the chart is shown (dashboard is hidden)
     #  to adjust the size of the statsummary box to the new chart widget dimensions
@@ -10192,7 +10221,7 @@ class ApplicationWindow(QMainWindow):
                                     cmds = eval(cs[len('tare'):eval_limit]) # pylint: disable=eval-used
                                     if isinstance(cmds,(int, float)):
                                         self.setTareSignal.emit(int(cmds)-1)
-                                        self.sendmessage(f'Artisan Command: {cs}')
+                                        self.sendmessage(f'App Command: {cs}')
                                 except Exception as e: # pylint: disable=broad-except
                                     _log.exception(e)
                             elif cs == 'PIDoff':
@@ -10426,19 +10455,19 @@ class ApplicationWindow(QMainWindow):
                                 try:
                                     color = str(eval(cs[len('setCanvasColor('):-1][:eval_limit])) # pylint: disable=eval-used
                                     self.setCanvasColorSignal.emit(color)
-                                    self.sendmessage(f'Artisan Command: {cs}')
+                                    self.sendmessage(f'App Command: {cs}')
                                 except Exception: # pylint: disable=broad-except
                                     try:
                                         color = cs[len('setCanvasColor('):-1].strip()
                                         self.setCanvasColorSignal.emit(color)
-                                        self.sendmessage(f'Artisan Command: {cs}')
+                                        self.sendmessage(f'App Command: {cs}')
                                     except Exception as e: # pylint: disable=broad-except
                                         _log.exception(e)
                             # resetCanvasColor()
                             elif cs == 'resetCanvasColor':
                                 try:
                                     self.resetCanvasColorSignal.emit()
-                                    self.sendmessage(f'Artisan Command: {cs}')
+                                    self.sendmessage(f'App Command: {cs}')
                                 except Exception as e: # pylint: disable=broad-except
                                     _log.exception(e)
                             # ramp(<int>, <bool>) with <int> from {1,2,3,4} selecting one of the four event types
@@ -10687,24 +10716,24 @@ class ApplicationWindow(QMainWindow):
                                                 if N != -1:
                                                     # 2. call setpid(self,k) with k that active pid
                                                     self.fujipid.setpidPXG(N,kp,ki,kd)
-                                                    self.sendmessage(f'Artisan Command: {cs}')
+                                                    self.sendmessage(f'App Command: {cs}')
                                             elif self.ser.controlETpid[0] == 1: # PRG
                                                 self.fujipid.setpidPXR('p',kp)
                                                 libtime.sleep(0.035)
                                                 self.fujipid.setpidPXR('i',ki)
                                                 libtime.sleep(0.035)
                                                 self.fujipid.setpidPXR('d',kd)
-                                                self.sendmessage(f'Artisan Command: {cs}')
+                                                self.sendmessage(f'App Command: {cs}')
                                             elif self.ser.controlETpid[0] == 4: # PXF
                                                 # 1. get current PID
                                                 N = self.fujipid.getCurrentPIDnumberPXF()
                                                 if N != -1:
                                                     # 2. call setpid(self,k) with k that active pid
                                                     self.fujipid.setpidPXF(N,kp,ki,kd)
-                                                    self.sendmessage(f'Artisan Command: {cs}')
+                                                    self.sendmessage(f'App Command: {cs}')
                                         else:
                                             self.pidcontrol.confPID(kp,ki,kd)
-                                            self.sendmessage(f'Artisan Command: {cs}')
+                                            self.sendmessage(f'App Command: {cs}')
                                 except Exception as e: # pylint: disable=broad-except
                                     _log.exception(e)
                             # pidWeights(<beta>,<gamma>) with <beta>, <gamma> numbers
@@ -10751,7 +10780,7 @@ class ApplicationWindow(QMainWindow):
                                             pass
                                     elif rs>0:
                                         self.pidcontrol.setRSpattern(rs-1)
-                                        self.sendmessage(f'Artisan Command: {cs}')
+                                        self.sendmessage(f'App Command: {cs}')
                                 except Exception: # pylint: disable=broad-except
                                     # might be a label
                                     try:
@@ -10759,7 +10788,7 @@ class ApplicationWindow(QMainWindow):
                                         rs2 = self.pidcontrol.findRSset(label) # here rs is 0-based!!
                                         if rs2 is not None:
                                             self.pidcontrol.setRSpattern(rs2)
-                                            self.sendmessage(f'Artisan Command: {cs}')
+                                            self.sendmessage(f'App Command: {cs}')
                                     except Exception as e: # pylint: disable=broad-except
                                         _log.exception(e)
                             # pidSource(<n>) with <n> 0: BT, 1: ET (Artisan internal software PID); <n> in {0,..,3} (Arduino PID)
@@ -10771,7 +10800,7 @@ class ApplicationWindow(QMainWindow):
                                         ki = self.pidcontrol.pidKi
                                         kd = self.pidcontrol.pidKd
                                         self.pidcontrol.confPID(kp,ki,kd,source=source)
-                                        self.sendmessage(f'Artisan Command: {cs}')
+                                        self.sendmessage(f'App Command: {cs}')
                                 except Exception as e: # pylint: disable=broad-except
                                     _log.exception(e)
                             # palette(<n>) with <n> a number between 0 and 9 or an existing palette label
@@ -10779,7 +10808,7 @@ class ApplicationWindow(QMainWindow):
                                 try:
                                     p = min(self.qmc.ALARMSET_COUNT-1, max(0, int(cs[len('palette('):-1])))
                                     self.setbuttonsfromSignal.emit(p)
-                                    self.sendmessage(f'Artisan Command: {cs}')
+                                    self.sendmessage(f'App Command: {cs}')
                                 except Exception: # pylint: disable=broad-except
                                     # might be a label
                                     try:
@@ -10787,7 +10816,7 @@ class ApplicationWindow(QMainWindow):
                                         pl = self.findPalette(label)
                                         if pl is not None:
                                             self.setbuttonsfromSignal.emit(pl)
-                                            self.sendmessage(f'Artisan Command: {cs}')
+                                            self.sendmessage(f'App Command: {cs}')
                                     except Exception as e: # pylint: disable=broad-except
                                         _log.exception(e)
                             # loadBackground(<filepath>)
@@ -10798,7 +10827,7 @@ class ApplicationWindow(QMainWindow):
                                         fp = str(eval(c[len('loadBackground('):-1][:eval_limit])) # pylint: disable=eval-used
                                     except Exception: # pylint: disable=broad-except
                                         fp = cs[len('loadBackground('):-1]
-                                    self.sendmessage(f'Artisan Command: {c}')
+                                    self.sendmessage(f'App Command: {c}')
                                     self.loadBackgroundSignal.emit(fp, True, True)
                                 except Exception as e: # pylint: disable=broad-except
                                     _log.exception(e)
@@ -10806,7 +10835,7 @@ class ApplicationWindow(QMainWindow):
                             elif cs == 'clearBackground':
                                 try:
                                     self.clearBackgroundSignal.emit()
-                                    self.sendmessage(f'Artisan Command: {cs}')
+                                    self.sendmessage(f'App Command: {cs}')
                                 except Exception as e: # pylint: disable=broad-except
                                     _log.exception(e)
                             # alarmset(<n>) with <n> a number between 0 and 9 or an existing alarmset label
@@ -10814,7 +10843,7 @@ class ApplicationWindow(QMainWindow):
                                 try:
                                     p = min(9,max(0,int(cs[len('alarmset('):-1])))
                                     self.qmc.alarmsetSignal.emit(p)
-                                    self.sendmessage(f'Artisan Command: {cs}')
+                                    self.sendmessage(f'App Command: {cs}')
                                 except Exception: # pylint: disable=broad-except
                                     # might be a label
                                     try:
@@ -10822,7 +10851,7 @@ class ApplicationWindow(QMainWindow):
                                         pp:int|None = self.qmc.findAlarmSet(label)
                                         if pp is not None:
                                             self.qmc.alarmsetSignal.emit(pp)
-                                            self.sendmessage(f'Artisan Command: {cs}')
+                                            self.sendmessage(f'App Command: {cs}')
                                     except Exception as e: # pylint: disable=broad-except
                                         _log.exception(e)
                             # adjustSV(<n>) adds <n> to the current SV. Note that n can be negative
@@ -10831,7 +10860,7 @@ class ApplicationWindow(QMainWindow):
                                     sv_offset = int(eval(cs[len('adjustSV('):-1][:eval_limit])) # pylint: disable=eval-used
                                     if self.qmc.device != 26: # not for DTA
                                         self.adjustSVSignal.emit(sv_offset)
-                                        self.sendmessage(f'Artisan Command: {cs}')
+                                        self.sendmessage(f'App Command: {cs}')
                                 except Exception as e: # pylint: disable=broad-except
                                     _log.exception(e)
                             # moveBackground(<direction>,<step>) with <direction> one of up,down,left,right and <step> the length of the move
@@ -10844,7 +10873,7 @@ class ApplicationWindow(QMainWindow):
                                             direction = eval(direction[:eval_limit]) # pylint: disable=eval-used
                                         step = round(float(args[1]))
                                         self.qmc.moveBackgroundSignal.emit(direction,step)
-                                        self.sendmessage(f'Artisan Command: {cs}')
+                                        self.sendmessage(f'App Command: {cs}')
                                 except Exception as e: # pylint: disable=broad-except
                                     _log.exception(e)
                             # pidLookahead(<n>) : PID Lookahead <n> in seconds
@@ -11603,11 +11632,14 @@ class ApplicationWindow(QMainWindow):
             # set color of this button to "pressed"
             color = self.extraeventbuttoncolor[tee]
             backgroundcolor = self.extraeventbuttontextcolor[tee]
+        if NEW_LOOK:
+            return extra_event_button_style(button_min_width, button_font_size, rounding,
+                self.extraeventbuttoncolor[tee], self.extraeventbuttontextcolor[tee], style != 'normal')
         buttonstyle = f'min-width:{button_min_width};margin:0px;padding:0px;border-style:solid;border-color:darkgrey;border-width:0px;font-size:{button_font_size}px;font-weight:bold;{rounding}color:{color};'
         #
-        plain_style = f'QPushButton {{{buttonstyle}background:{createGradient(backgroundcolor)}}}'
-        pressed_style = f'QPushButton:hover:pressed {{background:{createGradient(QColor(backgroundcolor).lighter(80).name())}}}'
-        hover_style = f'QPushButton:hover:!pressed {{background:{createGradient(QColor(backgroundcolor).lighter(110).name())}}}'
+        plain_style = f'QPushButton {{{buttonstyle}background:{rgba_colorname2argb_colorname(backgroundcolor)}}}'
+        pressed_style = f'QPushButton:hover:pressed {{background:{QColor(backgroundcolor).lighter(80).name()}}}'
+        hover_style = f'QPushButton:hover:!pressed {{background:{QColor(backgroundcolor).lighter(110).name()}}}'
         return f'{plain_style}{hover_style}{pressed_style}'
 
     # style is one of 'pressed' or 'normal'
@@ -12172,12 +12204,12 @@ class ApplicationWindow(QMainWindow):
                 self.extraLCDframe1[i].setVisible(self.extraLCDvisibility1[i])
                 if i < len(self.qmc.extraname1):
                     self.extraLCDlabel1[i].setText(self.extra_lcd_label_fmt.format(self.qmc.device_name_subst(self.qmc.extraname1[i])))
-                    self.setLabelColor(self.extraLCDlabel1[i],self.qmc.extradevicecolor1[i], self.extraCurveVisibility1[i])
+                    self.setLabelColor(self.extraLCDlabel1[i],readable_color(self.qmc.extradevicecolor1[i], self.qmc.palette['canvas']), self.extraCurveVisibility1[i])
                 self.updateLCDcolor(self.extraLCD1[i], 'sv')
                 self.extraLCDframe2[i].setVisible(self.extraLCDvisibility2[i])
                 if i < len(self.qmc.extraname2):
                     self.extraLCDlabel2[i].setText(self.extra_lcd_label_fmt.format(self.qmc.device_name_subst(self.qmc.extraname2[i])))
-                    self.setLabelColor(self.extraLCDlabel2[i],self.qmc.extradevicecolor2[i], self.extraCurveVisibility2[i])
+                    self.setLabelColor(self.extraLCDlabel2[i],readable_color(self.qmc.extradevicecolor2[i], self.qmc.palette['canvas']), self.extraCurveVisibility2[i])
                 self.updateLCDcolor(self.extraLCD2[i], 'sv')
         #hide the rest (just in case)
         for i in range(ndev,self.nLCDS):
@@ -13181,9 +13213,7 @@ class ApplicationWindow(QMainWindow):
         filename = ''
         try:
             if prefix == '':
-                title = None
-                if  self.qmc.title != '' and self.qmc.title != QApplication.translate('Scope Title', 'Roaster Scope'):
-                    title = self.qmc.title
+                title = roast_name(self.qmc.title, self.qmc.beans)
                 filename = title if prefix == '' and title else prefix
                 if filename != '':
                     filename += '_' + self.qmc.roastdate.toString('yy-MM-dd_hhmm')
@@ -13297,7 +13327,7 @@ class ApplicationWindow(QMainWindow):
                 ('batchcounter',f'{bnr}'),
                 ('batchposition',f'{self.qmc.roastbatchpos}'),
                 ('batch',f'{self.qmc.roastbatchprefix}{bnr}'),
-                ('title',self.qmc.title),
+                ('title',roast_name(self.qmc.title, self.qmc.beans) or QApplication.translate('Label', 'Roast')),
                 ('datetime_long',self.qmc.roastdate.toString('yyyy-MM-dd_hhmm')),
                 ('datetime',self.qmc.roastdate.toString('yy-MM-dd_hhmm')),
                 ('date_long',self.qmc.roastdate.toString('yyyy-MM-dd')),
@@ -14621,7 +14651,7 @@ class ApplicationWindow(QMainWindow):
                 self.orderBackgroundEvents()
                 #
                 self.qmc.backgroundFlavors = profile.get('flavors', [])
-                self.qmc.titleB = decodeLocalStrict(profile.get('title', QApplication.translate('Scope Title', 'Roaster Scope')))
+                self.qmc.titleB = roast_name(decodeLocalStrict(profile.get('title', '')), decodeLocalStrict(profile.get('beans', ''))) or self.strippedName(filename)
 
                 if 'roastbatchnr' in profile:
                     try:
@@ -14852,8 +14882,8 @@ class ApplicationWindow(QMainWindow):
             #add two extra lines in figure for extra ET and extra BT
             l = len(self.qmc.extradevices)-1  #new line index
             if self.qmc.ax is not None:
-                self.qmc.extratemp1lines.append(self.qmc.ax.plot(self.qmc.extratimex[l], self.qmc.extratemp1[l],color=self.qmc.extradevicecolor1[l],markersize=self.qmc.extramarkersizes1[l],marker=self.qmc.extramarkers1[l],linewidth=self.qmc.extralinewidths1[l],linestyle=self.qmc.extralinestyles1[l],drawstyle=self.qmc.extradrawstyles1[l],label=self.qmc.extraname1[l])[0])
-                self.qmc.extratemp2lines.append(self.qmc.ax.plot(self.qmc.extratimex[l], self.qmc.extratemp2[l],color=self.qmc.extradevicecolor2[l],markersize=self.qmc.extramarkersizes2[l],marker=self.qmc.extramarkers2[l],linewidth=self.qmc.extralinewidths2[l],linestyle=self.qmc.extralinestyles2[l],drawstyle=self.qmc.extradrawstyles2[l],label=self.qmc.extraname2[l])[0])
+                self.qmc.extratemp1lines.append(self.qmc.ax.plot(self.qmc.extratimex[l], self.qmc.extratemp1[l],color=readable_color(self.qmc.extradevicecolor1[l], self.qmc.palette['background']),markersize=self.qmc.extramarkersizes1[l],marker=self.qmc.extramarkers1[l],linewidth=self.qmc.extralinewidths1[l],linestyle=self.qmc.extralinestyles1[l],drawstyle=self.qmc.extradrawstyles1[l],label=self.qmc.extraname1[l])[0])
+                self.qmc.extratemp2lines.append(self.qmc.ax.plot(self.qmc.extratimex[l], self.qmc.extratemp2[l],color=readable_color(self.qmc.extradevicecolor2[l], self.qmc.palette['background']),markersize=self.qmc.extramarkersizes2[l],marker=self.qmc.extramarkers2[l],linewidth=self.qmc.extralinewidths2[l],linestyle=self.qmc.extralinestyles2[l],drawstyle=self.qmc.extradrawstyles2[l],label=self.qmc.extraname2[l])[0])
                 self.qmc.extrafill1lines.append(None)
                 self.qmc.extrafill2lines.append(None)
 
@@ -15938,6 +15968,8 @@ class ApplicationWindow(QMainWindow):
             self.qmc.title = QApplication.translate('Scope Title', 'Roaster Scope')
             if 'title' in profile:
                 self.qmc.title = decodeLocalStrict(profile['title'], self.qmc.title)
+                if is_unnamed(self.qmc.title):
+                    self.qmc.title = QApplication.translate('Scope Title', 'Roaster Scope')
 
 #PLUS
             if 'plus_store' in profile:
@@ -16553,7 +16585,7 @@ class ApplicationWindow(QMainWindow):
                 # Output string
                 output = (
                     f'Profile quality metrics'
-                    f'\n  Title: {self.qmc.title}'
+                    f'\n  Title: {roast_name(self.qmc.title, self.qmc.beans)}'
                     f'\n  Meter: {meter}'
                     f'\n  Resolution: {resolution:.2E}, {resolution_tp:.2E} (TP), {resolution_seq:.2E} (Sequential) {str_modeChanged}'
                     f'\n  Average decimals: {avgDecimal:.2f} {str_modeChanged}'
@@ -17036,7 +17068,7 @@ class ApplicationWindow(QMainWindow):
             profile['flavorlabels'] = [encodeLocalStrict(fl) for fl in self.qmc.flavorlabels]
             profile['flavorstartangle'] = self.qmc.flavorstartangle
             profile['flavoraspect'] = self.qmc.flavoraspect
-            profile['title'] = encodeLocalStrict(self.qmc.title)
+            profile['title'] = '' if is_unnamed(self.qmc.title) else encodeLocalStrict(self.qmc.title)
             profile['locale'] = self.locale_str
 
 #PLUS
@@ -18222,7 +18254,8 @@ class ApplicationWindow(QMainWindow):
             if filename is None:
                 # don't load fullscreen or artisan.plus account from external settings file
                 self.full_screen_mode_active = toBool(settings.value('fullscreen',self.full_screen_mode_active))
-                self.plus_account = settings.value('plus_account',self.plus_account)
+                if plus.config.service_enabled:
+                    self.plus_account = settings.value('plus_account',self.plus_account)
             self.plus_remember_credentials = toBool(settings.value('plus_remember_credentials',self.plus_remember_credentials))
             self.plus_automatic_profile_upload = toBool(settings.value('plus_automatic_profile_upload',self.plus_automatic_profile_upload))
             self.plus_email = settings.value('plus_email',self.plus_email)
@@ -20193,8 +20226,8 @@ class ApplicationWindow(QMainWindow):
                     if isinstance(m, str):
                         self.qmc.extramarkers1[i] = m
                     self.qmc.extramarkersizes1[i] = max(self.qmc.markersize_min, l1.get_markersize())
-                    self.qmc.extradevicecolor1[i] = self.getColor(l1)
-                    self.setLabelColor(self.extraLCDlabel1[i],self.qmc.extradevicecolor1[i], self.extraCurveVisibility1[i])
+                    self.qmc.extradevicecolor1[i] = picked_color(self.getColor(l1), self.qmc.extradevicecolor1[i], self.qmc.palette['background'])
+                    self.setLabelColor(self.extraLCDlabel1[i],readable_color(self.qmc.extradevicecolor1[i], self.qmc.palette['canvas']), self.extraCurveVisibility1[i])
                     self.qmc.extraname1[i] = str(l1.get_label())
                     x1 = x1 + 1
                 if len(self.extraCurveVisibility2)> i and self.extraCurveVisibility2[i] and len(self.qmc.extratemp2lines) > x2:
@@ -20211,8 +20244,8 @@ class ApplicationWindow(QMainWindow):
                     if isinstance(m, str):
                         self.qmc.extramarkers2[i] = m
                     self.qmc.extramarkersizes2[i] = max(self.qmc.markersize_min, l2.get_markersize())
-                    self.qmc.extradevicecolor2[i] = self.getColor(l2)
-                    self.setLabelColor(self.extraLCDlabel2[i],self.qmc.extradevicecolor2[i], self.extraCurveVisibility2[i])
+                    self.qmc.extradevicecolor2[i] = picked_color(self.getColor(l2), self.qmc.extradevicecolor2[i], self.qmc.palette['background'])
+                    self.setLabelColor(self.extraLCDlabel2[i],readable_color(self.qmc.extradevicecolor2[i], self.qmc.palette['canvas']), self.extraCurveVisibility2[i])
                     self.qmc.extraname2[i] = str(l2.get_label())
                     x2 = x2 + 1
             if self.qmc.eventsGraphflag in {2, 3, 4}:
@@ -20333,7 +20366,7 @@ class ApplicationWindow(QMainWindow):
         try:
             if filename is None:
                 self.settingsSetValue(settings, default_settings, 'fullscreen', self.full_screen_mode_active or self.isFullScreen(), read_defaults)
-                if not read_defaults:
+                if not read_defaults and plus.config.service_enabled: # otherwise keep the entry, as the original app uses the same settings
                     if self.plus_account is None:
                         settings.remove('plus_account')
                     else:
@@ -21753,7 +21786,7 @@ class ApplicationWindow(QMainWindow):
         if self.printer is None:
             from PyQt6.QtPrintSupport import QPrinter
             self.printer = QPrinter(QPrinter.PrinterMode.HighResolution) # (QPrinter.PrinterMode.PrinterResolution)
-        self.printer.setCreator(application_name)
+        self.printer.setCreator(BRAND_NAME)
 #        self.printer.setResolution(300)
         from PyQt6.QtPrintSupport import QPrintDialog
         form = QPrintDialog(self.printer, self)
@@ -22055,6 +22088,7 @@ class ApplicationWindow(QMainWindow):
                 res['beans'] = ''
         else:
             res['beans'] = ''
+        res['title'] = roast_name(res['title'], res['beans'])
         # weight
         if 'weight' in profile:
             weight = profile['weight']
@@ -24008,7 +24042,7 @@ class ApplicationWindow(QMainWindow):
                 batch = self.qmc.roastbatchprefix + str(self.qmc.roastbatchnr) + ' '
             datetime_html=self.qmc.roastdate.date().toString() + ', ' + self.qmc.roastdate.time().toString()[:-3]
             # add artisan or artisan.plus links to title, background and beans if possible
-            title_html = htmllib.escape(batch) + htmllib.escape(self.qmc.title)
+            title_html = htmllib.escape(batch) + htmllib.escape(roast_name(self.qmc.title, self.qmc.beans))
             if self.qmc.roastUUID is not None and self.qmc.roastUUID != '':
 #                if plus.register.getPath(self.qmc.roastUUID):
 #                    title_html = '<a href="artisan://roast/' + self.qmc.roastUUID + '">' + title_html + "</a>"
@@ -24745,49 +24779,15 @@ class ApplicationWindow(QMainWindow):
     @pyqtSlot()
     @pyqtSlot(bool)
     def checkUpdate(self, _:bool = False) -> None:
-        #update_url = '<a href="https://artisan-scope.org">https://artisan-scope.org</a>'
-        update_str = QApplication.translate('About', 'There was a problem retrieving the latest version information.  Please check your Internet connection, try again later, or check manually.')
-        try:
-            import requests
-            r = requests.get('https://api.github.com/repos/artisan-roaster-scope/artisan/releases/latest', timeout=(2,4))
-            if r.status_code != 204 and r.headers['content-type'].strip().startswith('application/json'):
-                response = r.json()
-                if 'tag_name' in response:
-                    tag_name = r.json()['tag_name']
-                    match = re.search(r'[\d\.]+',tag_name)
-                    if match is not None:
-                        latest = match.group(0)
-                        if latest > __version__:
-                            update_str = QApplication.translate('About', 'A new release is available.')
-                            update_str += '<br/><a href="https://github.com/artisan-roaster-scope/artisan/blob/master/wiki/ReleaseHistory.md">'
-                            update_str +=  QApplication.translate('About', 'Show Change list')
-                            update_str += '<br/><a href="https://artisan.tools/download/">'
-                            update_str +=  QApplication.translate('About', 'Download Release') + ' ' + str(tag_name)
-                        elif latest == __version__ :
-                            update_str = QApplication.translate('About', 'You are using the latest release.')
-                        elif latest < __version__:
-                            update_str = f'{QApplication.translate('About', 'You are using a beta continuous build.')} {QApplication.translate('About', 'You will see a notice here once a new official release is available.')}'
-        except json.decoder.JSONDecodeError as e:
-            if not e.doc:
-                _log.error('Empty response in checkUpdate.')
-            else:
-                _log.error("Decoding error at char %s (line %s, col %s): '%s'", e.pos, e.lineno, e.colno, e.doc)
-        except ValueError:
-            _log.error('checkUpdate response content is not valid JSON')
-        except Exception as ex: # pylint: disable=broad-except
-            _log.exception(ex)
-            _a, _b, exc_tb = sys.exc_info()
-            self.qmc.adderror((QApplication.translate('Error Message','Exception:') + ' checkUpdate() {0}').format(str(ex)),getattr(exc_tb, 'tb_lineno', '?'))
-
         title = QApplication.translate('About', 'Update status')
-        artisan_confirmation_dialog(self, self, title, update_str, True)
+        artisan_confirmation_dialog(self, self, title, update_status(), True)
 
     def applicationscreenshot(self) -> None:
         imag = self.grab()
         fmt = 'png'
-        initialPath = QDir.currentPath() + '/ArtisanScreenshot.' + fmt
+        initialPath = QDir.currentPath() + '/SkywalkerScreenshot.' + fmt
         with MenuShortCutsDisabled(self.main_menu_actions_with_shortcuts):
-            fileName = QFileDialog.getSaveFileName(self, 'artisan ScreenShot',
+            fileName = QFileDialog.getSaveFileName(self, f'{BRAND_NAME} Screenshot',
                     initialPath,
                     f'{fmt.upper()} Files (*.{fmt});;All Files (*)')[0]
             if fileName:
@@ -25386,9 +25386,9 @@ class ApplicationWindow(QMainWindow):
         for i in range(numRecentThemes):
             strippedName = self.strippedName(files[i])
             if strippedNames.count(strippedName) > 1:
-                text = f'&{strippedName} ({self.strippedDir(files[i])})'
+                text = f'&{strippedName.removesuffix(".athm")} ({self.strippedDir(files[i])})'
             else:
-                text = f'&{strippedName}'
+                text = f'&{strippedName.removesuffix(".athm")}'
             self.recentThemeActs[i].setText(text)
             self.recentThemeActs[i].setData(files[i])
             self.recentThemeActs[i].setVisible(True)
@@ -25526,7 +25526,7 @@ class ApplicationWindow(QMainWindow):
             self.qmc.adderror((QApplication.translate('Error Message','Exception:') + ' loadSettings_theme() {0}').format(str(ex)),getattr(exc_tb, 'tb_lineno', '?'))
 
     def start_scheduler(self) -> None:
-        if self.schedule_window is None and not self.app.artisanviewerMode: # no scheduler in ArtisanViewer mode
+        if self.schedule_window is None and not self.app.artisanviewerMode and plus.config.service_enabled: # no scheduler in ArtisanViewer mode
             import plus.schedule as plus_schedule
             self.schedule_window = plus_schedule.ScheduleWindow(self, self, self.schedule_activeTab)
             self.scheduleFlag = True
@@ -25976,6 +25976,7 @@ class ApplicationWindow(QMainWindow):
             mbox = QMessageBox()
             mbox.setText(string)
             plus_util.setPlusIcon(mbox, self.app.darkmode)
+            style_message_box(mbox, self.app.darkmode)
             mbox.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No | QMessageBox.StandardButton.Cancel)
             res = mbox.exec()
             if res == QMessageBox.StandardButton.Cancel:
@@ -26627,9 +26628,9 @@ class ApplicationWindow(QMainWindow):
                 if fileext == '.png':
                     batch_nr_str = ('' if self.qmc.roastbatchnrB == 0 else self.qmc.roastbatchprefixB + str(self.qmc.roastbatchnrB) + ' ')
                     metadata = {
-                        'Title': f'{batch_nr_str}{self.qmc.title}',
+                        'Title': f'{batch_nr_str}{roast_name(self.qmc.title, self.qmc.beans)}',
                         'Author': getpass.getuser(),
-                        'Description': f'artisan roast profile {batch_nr_str}{self.qmc.title}',
+                        'Description': f'artisan roast profile {batch_nr_str}{roast_name(self.qmc.title, self.qmc.beans)}',
                         'Software': f'artisan v{__version__}, https://artisan.tools/'
                     }
                 else:
@@ -26679,17 +26680,17 @@ class ApplicationWindow(QMainWindow):
                 batch_nr_str = ('' if self.qmc.roastbatchnrB == 0 else self.qmc.roastbatchprefixB + str(self.qmc.roastbatchnrB) + ' ')
                 if extension == '*.pdf':
                     metadata = {
-                            'Title': f'{batch_nr_str}{self.qmc.title}',
+                            'Title': f'{batch_nr_str}{roast_name(self.qmc.title, self.qmc.beans)}',
                             'Author': getpass.getuser(),
-                            'Subject': f'artisan roast profile {batch_nr_str}{self.qmc.title}',
+                            'Subject': f'artisan roast profile {batch_nr_str}{roast_name(self.qmc.title, self.qmc.beans)}',
                             'Keywords': ', '.join(filter(None, ['artisan', 'roast profile', batch_nr_str])),
                             'Creator': f'artisan v{__version__}, https://artisan.tools/'
                             }
                 else: # SVG
                     metadata = {
-                            'Title': f'{batch_nr_str}{self.qmc.title}',
+                            'Title': f'{batch_nr_str}{roast_name(self.qmc.title, self.qmc.beans)}',
                             'Creator': getpass.getuser(),
-                            'Description': f'artisan roast profile {batch_nr_str}{self.qmc.title}',
+                            'Description': f'artisan roast profile {batch_nr_str}{roast_name(self.qmc.title, self.qmc.beans)}',
                             'Keywords': ', '.join(filter(None, ['artisan', 'roast profile', batch_nr_str])),
                             'Publisher': f'artisan v{__version__}, https://artisan.tools/'
                     }
@@ -28194,7 +28195,7 @@ def initialize_locale(my_app:Artisan) -> str:
             my_app.installTranslator(qtTranslator)
 
         #load Artisan translations
-        appTranslator:QTranslator = QTranslator(my_app)
+        appTranslator:QTranslator = BrandTranslator(my_app)
         artisan_qm_file:str = f'artisan_{locale}'
         for trans_path in trans_paths:
             if appTranslator.load(artisan_qm_file, trans_path):

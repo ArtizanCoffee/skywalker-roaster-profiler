@@ -34,7 +34,8 @@ from artisanlib import __revision__
 
 from artisanlib.dialogs import ArtisanDialog
 from artisanlib.widgets import ArtisanPlainTextEdit
-from artisanlib.util import appFrozen, application_name, application_viewer_name
+from artisanlib.artizan_brand import BRAND_NAME, VIEWER_NAME
+from artisanlib.util import appFrozen
 
 
 import matplotlib as mpl
@@ -113,7 +114,7 @@ class platformDlg(ArtisanDialog):
 
         unofficial = ('' if not appFrozen() or self.aw.official_build else QApplication.translate('Message', 'unoffical build')) # fork, mod
 
-        htmlplatform:str = f'<b>{(application_viewer_name if self.aw.app.artisanviewerMode else application_name)} version =</b> {__version__} ({__revision__}) {unofficial}<br>---------<br>'
+        htmlplatform:str = f'<b>{(VIEWER_NAME if self.aw.app.artisanviewerMode else BRAND_NAME)} version =</b> {__version__} ({__revision__}) {unofficial}<br>---------<br>'
         for key,value in platformdic.items():
             htmlplatform += '<b>' + key + ' = </b> <i>' + value + '</i><br>'
         platformEdit = ArtisanPlainTextEdit(self.aw.app.darkmode)

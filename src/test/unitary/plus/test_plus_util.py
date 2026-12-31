@@ -869,6 +869,12 @@ class TestLanguageAndAccountState:
 class TestWebLinks:
     """Test web link generation utilities."""
 
+    @pytest.fixture(autouse=True)
+    def enable_service(self) -> Generator[None]:
+        """The app switches the service off on start, which other tests may have triggered."""
+        with patch('plus.util.config.service_enabled', True):
+            yield
+
     def test_plus_link(self) -> None:
         """Test plusLink URL generation."""
         # Arrange
@@ -963,7 +969,7 @@ class TestPlusIcon:
             util.setPlusIcon(mock_mbox)
 
             # Assert
-            mock_qicon.assert_called_once_with(str(Path('/path/to/resources/Icons/white_plus-connected.svg')))
+            mock_qicon.assert_called_once_with(str(Path('/path/to/resources/Icons/artizan-icon.png')))
             mock_qsize.assert_called_once_with(48, 48)
             mock_mbox.setIconPixmap.assert_called_once_with(mock_pixmap)
 
@@ -985,6 +991,6 @@ class TestPlusIcon:
             util.setPlusIcon(mock_mbox)
 
             # Assert
-            mock_qicon.assert_called_once_with(str(Path('/path/to/resources/Icons/white_plus-connected.svg')))
+            mock_qicon.assert_called_once_with(str(Path('/path/to/resources/Icons/artizan-icon.png')))
             mock_qsize.assert_called_once_with(64, 64)  # Default size
             mock_mbox.setIconPixmap.assert_called_once_with(mock_pixmap)

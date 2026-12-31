@@ -522,7 +522,8 @@ def getResourcePath() -> str:
 @functools.cache
 def getStyleIconPath(icon_filename:str) -> str:
     # path in stylesheets needs to feature forward slashes also on Windows!
-    return Path.as_posix(Path(getResourcePath()).joinpath('Icons').joinpath(icon_filename))
+    from artisanlib.artizan_look import look_icon_path
+    return look_icon_path(icon_filename) or Path.as_posix(Path(getResourcePath()).joinpath('Icons').joinpath(icon_filename))
 
 # if share is True, the same (cache) file is shared between the Artisan and
 # ArtisanViewer apps

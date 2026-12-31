@@ -67,7 +67,8 @@ if TYPE_CHECKING:
     import numpy.typing as npt # pylint: disable=unused-import
     from PyQt6.QtGui import QResizeEvent # pylint: disable=unused-import
 
-from artisanlib.artizan_brand import brand_theme_path
+from artisanlib.artizan_brand import brand_theme_path, roast_name
+from artisanlib.artizan_themes import readable_color
 from artisanlib.util import (to_ascii, uchr, fill_gaps, deltaLabelPrefix, deltaLabelUTF8, deltaLabelMathPrefix, stringfromseconds,
         fromFtoC, fromFtoCstrict, fromCtoF, fromCtoFstrict, RoRfromFtoC, RoRfromFtoCstrict, RoRfromCtoF, RoRfromCtoFstrict, toInt, toString,
         toFloat, getDirectory, convertWeight, right_to_left, float2str,
@@ -988,7 +989,7 @@ class tgraphcanvas(QObject):
         self.plus_beans_reminder_on_start:bool = True
 
         self.title:str = QApplication.translate('Scope Title', 'Roaster Scope')
-        self.title_show_always:bool = False
+        self.title_show_always:bool = True
         self.ambientTemp:float = 0.
         self.ambientTemp_sampled:float = 0. # keeps the measured ambientTemp over a restart
         self.ambientTempSource:int = 0 # indicates the temperature curve that is used to automatically fill the ambient temperature on DROP
@@ -3894,7 +3895,7 @@ class tgraphcanvas(QObject):
 
                 if not self.designerflag and not self.wheelflag and event.inaxes is None and event.button == 1 and \
                         event.x < event.y:
-                    if event.dblclick and self.roastUUID is not None:
+                    if event.dblclick and self.roastUUID is not None and roastLink(self.roastUUID):
                         self.single_click_mpl_upperleft_corner_timer.stop()
                         QDesktopServices.openUrl(QUrl(roastLink(self.roastUUID), QUrl.ParsingMode.TolerantMode))
                         return
@@ -8151,7 +8152,8 @@ class tgraphcanvas(QObject):
                 pass
 
 
-        self.aw.sendmessage(QApplication.translate('Message','Scope has been reset'))
+        if soundOn: # only on a reset by the user, not on the silent ones on startup or on loading a profile
+            self.aw.sendmessage(QApplication.translate('Message','Scope has been reset'))
 
         #QApplication.processEvents() # this one seems to be needed for a proper redraw in fullscreen mode on OS X if a profile was loaded and NEW is pressed
         #   this processEvents() seems not to be needed any longer!?
@@ -8688,20 +8690,22 @@ class tgraphcanvas(QObject):
     # if updatebackground is True, the profileDataSemaphore is caught and updatebackground() is called
     @pyqtSlot(str, bool)
     def setProfileTitle(self,title:str,updatebackground:bool = False) -> None:
+        if title != '':
+            title = roast_name(title, self.beans) or ' ' # a blank keeps the space above the graph
         if ((self.flagon and not self.aw.curFile) or self.flagstart):
             bprefix = self.batchprefix
             bnr = self.batchcounter + 1
         else:
             bprefix = self.roastbatchprefix
             bnr = self.roastbatchnr
-        if bnr != 0 and title != '':
+        if bnr != 0 and title.strip() != '':
             title = f'{bprefix}{str(bnr)} {title}'
-        elif bnr == 0 and title != '' and title != self.title != QApplication.translate('Scope Title', 'Roaster Scope') and bprefix != '':
+        elif bnr == 0 and title.strip() != '' and title != self.title != QApplication.translate('Scope Title', 'Roaster Scope') and bprefix != '':
             title = f'{bprefix} {title}'
 
         title = self.__dijkstra_to_ascii(title)
 
-        self.title_text = self.aw.arabicReshape(title.strip())
+        self.title_text = self.aw.arabicReshape(title if title == ' ' else title.strip())
         if self.ax is not None:
             self.title_artist = self.ax.set_title(self.title_text, color=self.palette['title'], loc='left',
                         fontsize='xx-large',
@@ -10801,14 +10805,14 @@ class tgraphcanvas(QObject):
                                 if self.aw.extraFill1[i] > 0 and self.ax is not None:
                                     self.extrafill1lines.append(self.ax.fill_between(
                                             self.extratimex[i], visible_extratemp1, 0, transform=trans,
-                                            color=self.extradevicecolor1[i],alpha=self.aw.extraFill1[i]/100.,
+                                            color=readable_color(self.extradevicecolor1[i], self.palette['background']),alpha=self.aw.extraFill1[i]/100.,
                                             sketch_params=None))
                                 else:
                                     self.extrafill1lines.append(None)
                                 if self.ax is not None:
-                                    self.extratemp1lines.append(self.ax.plot(numpy.array(self.extratimex[i]),visible_extratemp1,transform=trans,color=self.extradevicecolor1[i],
+                                    self.extratemp1lines.append(self.ax.plot(numpy.array(self.extratimex[i]),visible_extratemp1,transform=trans,color=readable_color(self.extradevicecolor1[i], self.palette['background']),
                                         sketch_params=None,
-                                        path_effects=self.line_path_effects(self.glow, self.patheffects, self.aw.light_background_p, self.extralinewidths1[i],self.extradevicecolor1[i]),
+                                        path_effects=self.line_path_effects(self.glow, self.patheffects, self.aw.light_background_p, self.extralinewidths1[i],readable_color(self.extradevicecolor1[i], self.palette['background'])),
                                         markersize=self.extramarkersizes1[i],
                                         marker=self.extramarkers1[i],
                                         linewidth=self.extralinewidths1[i],
@@ -10859,14 +10863,14 @@ class tgraphcanvas(QObject):
                                 if self.aw.extraFill2[i] > 0 and self.ax is not None:
                                     self.extrafill2lines.append(self.ax.fill_between(
                                                 self.extratimex[i], visible_extratemp2, 0, transform=trans,
-                                                color=self.extradevicecolor2[i],alpha=self.aw.extraFill2[i]/100.,
+                                                color=readable_color(self.extradevicecolor2[i], self.palette['background']),alpha=self.aw.extraFill2[i]/100.,
                                                 sketch_params=None))
                                 else:
                                     self.extrafill2lines.append(None)
                                 if self.ax is not None:
-                                    self.extratemp2lines.append(self.ax.plot(numpy.array(self.extratimex[i]),visible_extratemp2,transform=trans,color=self.extradevicecolor2[i],
+                                    self.extratemp2lines.append(self.ax.plot(numpy.array(self.extratimex[i]),visible_extratemp2,transform=trans,color=readable_color(self.extradevicecolor2[i], self.palette['background']),
                                         sketch_params=None,
-                                        path_effects=self.line_path_effects(self.glow, self.patheffects, self.aw.light_background_p, self.extralinewidths2[i],self.extradevicecolor2[i]),
+                                        path_effects=self.line_path_effects(self.glow, self.patheffects, self.aw.light_background_p, self.extralinewidths2[i],readable_color(self.extradevicecolor2[i], self.palette['background'])),
                                         markersize=self.extramarkersizes2[i],
                                         marker=self.extramarkers2[i],
                                         linewidth=self.extralinewidths2[i],
@@ -11582,12 +11586,13 @@ class tgraphcanvas(QObject):
             if n == 0:  #Blank line
                 stattype_str = f'{newline}'
             elif n == 1:  #Title
-                if self.roastbatchnr > 0 or len(self.title) > 0:
+                name = roast_name(self.title, self.beans)
+                if self.roastbatchnr > 0 or len(name) > 0:
                     stattype_str = f'{newline}'
                     if self.roastbatchnr > 0:
                         stattype_str += f'{self.roastbatchprefix}{self.roastbatchnr} '
-                    if len(self.title) > 0:
-                        stattype_str += f'{self.title}'
+                    if len(name) > 0:
+                        stattype_str += name
             elif n == 2:  #Date and Time
                 stattype_str = f'{newline}{self.roastdate.date().toString()} {self.roastdate.time().toString()}'
             elif n == 3:  #Roast of the day

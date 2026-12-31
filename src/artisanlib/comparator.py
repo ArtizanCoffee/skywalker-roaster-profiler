@@ -57,6 +57,7 @@ from PyQt6.QtWidgets import (QApplication, QWidget, QLabel, QTableWidget, QCheck
 
 from artisanlib.util import (deltaLabelUTF8, decodeLocal, decodeLocalStrict, stringfromseconds, fromFtoCstrict,
         fromCtoFstrict, fill_gaps, float2float, deserialize, float2str, smooth_list)
+from artisanlib.artizan_brand import roast_name
 from artisanlib.dialogs import ArtisanDialog
 from artisanlib.widgets import MyQComboBox, ArtisanMinorPushButton
 from artisanlib.qcheckcombobox import CheckComboBox
@@ -240,7 +241,7 @@ class RoastProfile:
         if 'title' in profile:
             title:str|None = decodeLocal(profile['title'])
             if title is not None:
-                self.title = title
+                self.title = roast_name(title, decodeLocal(profile.get('beans', '')))
         if 'roastbatchnr' in profile and profile['roastbatchnr'] != 0:
             try:
                 batchprefix:str|None = decodeLocal(profile['roastbatchprefix']) # pyright:ignore[reportTypedDictNotRequiredAccess]
