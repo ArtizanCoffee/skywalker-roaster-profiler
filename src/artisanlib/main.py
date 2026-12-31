@@ -572,7 +572,7 @@ app.setApplicationName(application_name)                                #needed 
 app.setOrganizationName(application_organization_name)                  #needed by QSettings() to store windows geometry in operating system
 app.setOrganizationDomain(application_organization_domain)              #needed by QSettings() to store windows geometry in operating system
 
-# Artizan Roast branding
+# Skywalker Roaster Profiler branding
 from artisanlib.artizan_brand import BRAND_NAME, BrandSplashScreen, apply_brand_palette, apply_brand_theme_once, brand_icon
 app.setWindowIcon(brand_icon()) # on macOS also the icon in the Dock
 apply_brand_palette(app, app.darkmode)

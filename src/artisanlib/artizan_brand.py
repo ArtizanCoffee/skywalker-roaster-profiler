@@ -1,6 +1,6 @@
 #
 # ABOUT
-# Artizan Roast branding: colors, loading splash screen and first-start theme
+# Skywalker Roaster Profiler branding by Artizan Coffee Roasters: colors, loading splash screen and first-start theme
 #
 # COPYRIGHT (C) 2010-2026 The artisan team represented by
 #   Marko Luther <marko.luther@gmx.net> (maintainer) and all contributors
@@ -20,7 +20,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # To rebrand: replace includes/Icons/artizan-logo.svg and edit the colors below.
-# The graph colors live in includes/Themes/Artizan/Artizan Roast.athm
+# The graph colors live in includes/Themes/Artizan/Skywalker Roaster Profiler.athm
 
 import os
 import time
@@ -40,7 +40,7 @@ if TYPE_CHECKING:
 
 _log: Final[logging.Logger] = logging.getLogger(__name__)
 
-BRAND_NAME: Final[str] = 'Artizan Roast'
+BRAND_NAME: Final[str] = 'Skywalker Roaster Profiler'
 
 # brand guide colors
 GREEN: Final[str] = '#0F3E36'
@@ -55,8 +55,8 @@ CARAMEL_LIGHT: Final[str] = '#C4914D' # caramel readable on dark backgrounds
 LOGO_FILE: Final[str] = 'artizan-logo.svg'
 HAND_FILE: Final[str] = 'artizan-hand.svg'
 ICON_FILE: Final[str] = 'artizan-icon.png' # packaged apps use artizan.icns and artizan.ico
-THEME_FILE: Final[str] = 'Artizan Roast.athm'
-THEME_APPLIED_KEY: Final[str] = 'ArtizanRoastThemeApplied'
+THEME_FILE: Final[str] = 'Skywalker Roaster Profiler.athm'
+THEME_APPLIED_KEY: Final[str] = 'ArtizanRoastThemeApplied' # kept from the first name, such that the theme is not applied again
 
 
 # original sponsor and donation boxes on the dashboard
@@ -73,7 +73,7 @@ ABOUT_NOTICE: Final[str] = (
     f'This is a modified version, changed by Artizan Coffee Roasters since {MODIFIED_SINCE}.<br>'
     'It is not affiliated with or endorsed by the artisan project.<br>'
     'It comes with absolutely no warranty.<br>'
-    '<a href="https://github.com/ArtizanCoffee/artizan-roast" style="color: white">Source code of this version</a>')
+    '<a href="https://github.com/ArtizanCoffee/skywalker-roaster-profiler" style="color: white">Source code of this version</a>')
 
 
 def brand_logo_svg(color:str) -> QByteArray:
